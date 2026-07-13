@@ -449,7 +449,39 @@ def register_routes(app: Flask) -> None:
         if chart is None:
             return api_response(False, "Jenis chart tidak dikenal.", status_code=404)
         return api_response(True, "Data chart berhasil diambil.", data=chart)
+    @app.route("/api/answers/<report_id>", methods=["GET", "OPTIONS"])
+    @login_required
+    def get_answers(report_id: str) -> tuple[Response, int]:
+        if request.method == "OPTIONS":
+            return api_response(True)
 
+        idnumber = normalize_id(report_id)
+
+        # Hanya admin atau pemilik data sendiri yang boleh akses
+        if not is_admin() and str(session.get("user_id")) != str(idnumber):
+            return api_response(False, "Anda tidak punya akses ke data ini.", status_code=403)
+
+        member = get_member_or_none(idnumber)
+        if not member:
+            return api_response(False, "Peserta tidak ditemukan.", status_code=404)
+
+        answers_data = fetch_raw_answers(idnumber)
+
+        return api_response(
+            True,
+            "Data jawaban berhasil diambil.",
+            data={
+                "member": public_member(member),
+                "test": {
+                    "test_setting": answers_data["test_setting"],
+                    "test_date": answers_data["test_date"],
+                    "waktu_mulai": answers_data["waktu_mulai"],
+                    "waktu_selesai": answers_data["waktu_selesai"],
+                },
+                "answers": answers_data["answers"],
+            },
+            meta={"answers_count": sum(1 for v in answers_data["answers"].values() if v is not None)},
+        )
     @app.route("/api/upload/participants", methods=["POST", "OPTIONS"])
     @admin_required
     def upload_participants() -> tuple[Response, int]:
@@ -587,21 +619,69 @@ def get_member_or_none(idnumber: Any) -> dict[str, Any] | None:
 
 
 def create_member(payload: dict[str, Any], auto_id: bool) -> tuple[Response, int]:
-    errors = validate_member_payload(payload, require_password=True, auto_id=auto_id)
+    """
+    Membuat member baru.
+
+    - Peserta (role == "user"): ID Number SELALU auto-generate mengikuti pola
+      YYMMDD + urutan 3 digit, persis konsep di route /register pada 1app.py
+      (lihat generate_idnumber()). Username, Password, dan Ulangi Password
+      SELALU diturunkan otomatis mengikuti konsep import Excel pada 1app.py
+      (import_participants_from_excel / upload_file): username = IDNumber,
+      password = repassword = tanggal lahir tanpa "/" (contoh 15/08/2001 -> 15082001).
+    - Admin (role != "user"): ID Number, Username, dan Password tetap diisi manual
+      seperti sebelumnya (auto_id param masih dihormati untuk kompatibilitas).
+    """
+    role = payload.get("role") or "user"
+    is_peserta = role == "user"
+
+    errors: dict[str, str] = {}
+    if not payload.get("nama") and not payload.get("name"):
+        errors["nama"] = "Nama wajib diisi."
+    if payload.get("birthdate") and not to_db_date(payload.get("birthdate"), default=None):
+        errors["birthdate"] = "Format tanggal harus YYYY-MM-DD atau DD/MM/YYYY."
+
+    if is_peserta:
+        # --- ID Number: konsep /register di 1app.py (prefix tanggal + urutan) ---
+        # Jika ID Number sudah eksplisit dikirim (mis. dari import Excel yang memakai
+        # kolom "No"), pakai itu apa adanya. Jika tidak, auto-generate seperti /register.
+        idnumber = normalize_id(payload.get("idnumber")) if payload.get("idnumber") else generate_idnumber()
+
+        # --- Password wajib bisa diturunkan dari Birthdate (konsep import Excel) ---
+        birthdate_db = to_db_date(payload.get("birthdate"), default=None)
+        if not birthdate_db:
+            errors["birthdate"] = "Tanggal lahir wajib diisi untuk membuat Username & Password otomatis."
+    else:
+        if not auto_id and not payload.get("idnumber"):
+            errors["idnumber"] = "ID Number wajib diisi."
+        idnumber = generate_idnumber() if auto_id else normalize_id(payload.get("idnumber"))
+        birthdate_db = to_db_date(payload.get("birthdate"))
+
+        if not payload.get("username"):
+            errors["username"] = "Username wajib diisi."
+        if not payload.get("password"):
+            errors["password"] = "Password wajib diisi."
+        if payload.get("password") != payload.get("repassword", payload.get("password")):
+            errors["repassword"] = "Password tidak sama."
+
     if errors:
         return api_response(False, "Validasi gagal.", errors=errors, status_code=400)
 
-    idnumber = generate_idnumber() if auto_id else normalize_id(payload.get("idnumber"))
-    username = str(payload["username"]).strip()
+    if is_peserta:
+        # Username = ID Number, Password = Ulangi Password = tanggal lahir tanpa "/"
+        # (sama seperti setiap baris hasil import Excel di 1app.py)
+        username = str(idnumber)
+        password = birthdate_db.replace("/", "")
+    else:
+        username = str(payload["username"]).strip()
+        password = str(payload["password"])
+
     if query_one("SELECT IDNumber FROM MEMBER WHERE username=?", (username,)):
         return api_response(False, "Username sudah terdaftar.", status_code=409)
     if query_one("SELECT IDNumber FROM MEMBER WHERE IDNumber=?", (idnumber,)):
         return api_response(False, "ID Number sudah terdaftar.", status_code=409)
 
-    birthdate_db = to_db_date(payload.get("birthdate"))
-    hashed_pw = generate_password_hash(str(payload["password"]), method="pbkdf2:sha256")
-    role = payload.get("role") or "user"
-    is_active = int(payload.get("is_active", 0 if role == "user" else 1))
+    hashed_pw = generate_password_hash(password, method="pbkdf2:sha256")
+    is_active = int(payload.get("is_active", 0 if is_peserta else 1))
     values = (
         idnumber,
         payload.get("nama") or payload.get("name") or "",
@@ -632,25 +712,11 @@ def create_member(payload: dict[str, Any], auto_id: bool) -> tuple[Response, int
     )
     sync_access_insert(values)
     member = get_member_or_none(idnumber)
-    return api_response(True, "Registrasi berhasil.", data={"member": public_member(member)}, status_code=201)
-
-
-def validate_member_payload(payload: dict[str, Any], require_password: bool, auto_id: bool) -> dict[str, str]:
-    errors: dict[str, str] = {}
-    if not auto_id and not payload.get("idnumber"):
-        errors["idnumber"] = "ID Number wajib diisi."
-    if not payload.get("nama") and not payload.get("name"):
-        errors["nama"] = "Nama wajib diisi."
-    if not payload.get("username"):
-        errors["username"] = "Username wajib diisi."
-    if require_password:
-        if not payload.get("password"):
-            errors["password"] = "Password wajib diisi."
-        if payload.get("password") != payload.get("repassword", payload.get("password")):
-            errors["repassword"] = "Password tidak sama."
-    if payload.get("birthdate") and not to_db_date(payload.get("birthdate"), default=None):
-        errors["birthdate"] = "Format tanggal harus YYYY-MM-DD atau DD/MM/YYYY."
-    return errors
+    data: dict[str, Any] = {"member": public_member(member)}
+    if is_peserta:
+        # Admin perlu tahu kredensial hasil auto-generate karena tidak diinput manual.
+        data["credentials"] = {"username": username, "password": password}
+    return api_response(True, "Registrasi berhasil.", data=data, status_code=201)
 
 
 def generate_idnumber() -> int:
@@ -810,7 +876,68 @@ def calculate_result_data(report_id: Any, save_to_db: bool) -> Any:
         return None
     return compute_scales_from_db2_integrated(report_id, save_to_db=save_to_db)
 
+def fetch_raw_answers(idnumber: Any) -> dict[str, Any]:
+    """
+    Ambil jawaban mentah (Q1..Q567) untuk satu peserta dari SCORE1/2/3,
+    plus fallback ke tabel *_store kalau kolom Q tidak ada.
+    Setara dengan route /answer/<report_id> di app.py, tapi return dict (bukan render HTML).
+    """
+    db = get_db()
 
+    # --- Test setting & tanggal dari SCORE1 ---
+    score1 = query_one("SELECT * FROM SCORE1 WHERE IDNumber=?", (idnumber,)) if table_exists("SCORE1") else None
+    test_setting = score1.get("TestSetting") if score1 else ""
+    test_date = score1.get("TestDate") if score1 else ""
+
+    # --- Waktu mulai/selesai dari SCORE3 ---
+    score3 = query_one("SELECT * FROM SCORE3 WHERE IDNumber=?", (idnumber,)) if table_exists("SCORE3") else None
+    waktu_mulai = score3.get("TimeStart") if score3 else ""
+    waktu_selesai = score3.get("TimeFinish") if score3 else ""
+
+    # --- Kumpulkan semua jawaban ---
+    answers: dict[int, Any] = {}
+    groups = (("SCORE1", range(1, 201)), ("SCORE2", range(201, 401)), ("SCORE3", range(401, 568)))
+
+    for table, valid_range in groups:
+        q_columns = _get_q_columns(db, table)
+        if q_columns:
+            row = query_one(f"SELECT * FROM {table} WHERE IDNumber=?", (idnumber,))
+            if row:
+                for column in q_columns:
+                    if not column[1:].isdigit():
+                        continue
+                    qno = int(column[1:])
+                    if qno in valid_range:
+                        answers[qno] = row.get(column)
+        elif table_exists(f"{table}_store"):
+            # fallback ke tabel companion *_store (qno, answer)
+            try:
+                rows = db.execute(
+                    f"SELECT qno, answer FROM {table}_store WHERE IDNumber=? ORDER BY qno",
+                    (idnumber,),
+                ).fetchall()
+                for r in rows:
+                    qno = int(r["qno"])
+                    if qno in valid_range:
+                        answers[qno] = r["answer"]
+            except sqlite3.OperationalError:
+                continue
+
+    # Isi soal yang belum terjawab dengan None
+    for i in range(1, 568):
+        answers.setdefault(i, None)
+
+    # Urutkan berdasarkan nomor soal, key jadi string biar rapi di JSON
+    ordered_answers = {str(k): answers[k] for k in sorted(answers.keys())}
+
+    return {
+        "test_setting": test_setting,
+        "test_date": test_date,
+        "waktu_mulai": waktu_mulai,
+        "waktu_selesai": waktu_selesai,
+        "answers": ordered_answers,
+    }
+    
 def extract_chart(result: dict[str, Any], chart_name: str) -> dict[str, Any] | None:
     mapping = {
         "basic": "basic_t",
