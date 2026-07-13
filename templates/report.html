@@ -1,0 +1,419 @@
+{% extends 'base.html' %}
+{% block content %}
+<style type="text/css">
+  body,table,td{
+    font-family: monospace;
+    font-size: 14px;
+  }
+  h1{
+    font-size: 20px;
+  }
+  h3{
+    font-size: 16px;
+    font-weight: bold;
+  }
+  .softTable{
+    border: 1px solid gray; 
+  }
+  /* Style untuk tampilan normal */
+.header {
+/*  display: none; /* Sembunyikan header di tampilan normal */*/
+}
+  button{
+    visibility: visible;
+  }
+
+.newPage {
+  page-break-before: always; /* Force page break sebelum elemen ini */
+  width: 100%;
+}
+
+/* Media Query untuk Print */
+@media print {
+  /* Sembunyikan semua elemen kecuali yang diperlukan */
+  body * {
+/*    visibility: hidden;*/
+  } container{
+/*    visibility: hidden;*/
+  }
+  button{
+    visibility: hidden;
+  }
+  
+  /* Tampilkan hanya content, newPage, dan header */
+  .content, .content *,
+  .newPage, .newPage *,
+  .header, .header * {
+    visibility: visible;
+  }
+  
+  /* Atur posisi elemen untuk print */
+  .content, .newPage {
+    position: relative;
+    left: 0;
+    top: 0;
+    width: 100%;
+  }
+  
+  /* Header untuk setiap halaman */
+  .header {
+    display: block;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100px;
+    background: white;
+/*    border-bottom: 1px solid #000;*/
+/*    text-align: center;*/
+    padding: 10px;
+    font-size: 14px;
+    font-weight: bold;
+  }
+  
+  /* Konten utama - beri margin atas agar tidak tertutup header */
+  .content {
+    width: 100%;
+    margin-top: 80px;
+    page-break-after: avoid;
+  }
+  
+  /* Force page break untuk newPage */
+  .newPage {
+    page-break-before: always;
+    margin-top: 150px;
+  }
+  
+  /* Atur margin halaman */
+  @page {
+/*    margin: 1cm;*/
+    size: A4;
+  }
+  
+  /* Hindari page break di dalam elemen penting */
+  .content h1, .content h2, .content h3 {
+    page-break-after: avoid;
+  }
+  
+  .content table, .content img {
+    page-break-inside: avoid;
+  }
+  
+  /* Style tambahan untuk print */
+  .content {
+/*    font-size: 12pt;*/
+    line-height: 1.4;
+  }
+  
+  .content a {
+    color: #000;
+    text-decoration: underline;
+  }
+}
+</style>
+<div class="content">
+    <div class="header">
+      <table width="100%">
+        <tbody>
+          <tr>
+            <td width="5%">
+              <img src="{{ url_for('static', filename='images/logo_rsnd.jpg') }}" alt="Logo RSND" width="200px">
+            </td>
+            <td>
+              <center><h1><b>LAPORAN HASIL TES MMPI-2</b></h1></center>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    
+    </div>
+<div class="firstPage">
+
+<table width="100%">
+  <tbody>
+    <tr>
+      <td width="60%">Nama : {{ report.nama }}</td>
+      <td width="15%">Umur : {{ report.umur }}</td>
+      <td width="">Pendidikan : {{ report.pendidikan }}</td>
+    </tr>
+    <tr>
+      <td  colspan="3">Keperluan : {{ report.test }}</td>
+      <!-- <td width="">Tanggal Tes : {{ report.date }}</td> -->
+    </tr>
+  </tbody>
+</table>
+<hr>
+<br>
+<h3>I. SIKAP TERHADAP TES</h3>
+<p>{{ report.validity_text }} {{ report.validity_score }} 
+{% if report.validity_score == 0 %} (NOL) {% endif %}
+{% if report.validity_score == 1 %} (SATU) {% endif %}
+{% if report.validity_score == 2 %} (DUA) {% endif %}
+</p>
+<table class="softTable" width="100%">
+  <tbody>
+    <tr>
+      <td class="softTable" width="33%">
+        <center><small>Skor 0 (Nol)</small></center>
+      </td>
+      <td class="softTable" width="33%">
+        <center><small>Skor 1 (Satu)</small></center>
+      </td>
+      <td class="softTable" width="33%">
+        <center><small>Skor 2 (Dua)</small></center>
+      </td>
+    </tr>
+    <tr>
+      <td class="softTable">
+        <small>Tidak valid & tidak dapat di-interpretasi sama sekali.</small>
+      </td>
+      <td class="softTable">
+        <small>Masih valid & dapat di-interpretasi dengan modifikasi.</small>
+      </td>
+      <td class="softTable">
+        <small>Valid & dapat di-interpretasi sepenuhnya.</small>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<br>
+<h3>II. INDEKS KAPASITAS MENTAL</h3>  
+{% if report.validity_score == 0 %}
+TIDAK DAPAT DI-ANALISIS dan DI-INTERPRETASI
+{% else %}
+<p>{{ report.capacity_text }}</p><ul>
+    <table width="100%">
+    <tbody>
+        <tr>
+            <td><li><b>Potensi Kinerja</b></li></td>
+            <td width="20%"> : {{ report.performance_potential }}</td>
+            <td> <small>(Rentang skor: 0=kurang, 1=sedang, 2=besar)</small></td>
+        </tr>
+        <tr>
+            <td><li><b>Kemampuan Adaptasi</b></li></td>
+            <td width="20%"> : {{ report.adaptation_ability }}</td>
+            <td> <small>(Rentang skor: 0=kurang, 1=sedang, 2=besar)</small></td>
+        </tr>
+        <tr>
+            <td><li><b>Kendala Psikologis</b></li></td>
+            <td width="20%"> : {{ report.psychological_constraints }}</td>
+            <td> <small>(Rentang skor: 0=kurang, 1=sedang, 2=besar)</small></td>
+        </tr>
+        <tr>
+            <td><li><b>Perilaku Berisiko</b></li></td>
+            <td width="20%"> : {{ report.risk_behavior }}</td>
+            <td> <small>(Rentang skor: 0=kurang, 1=sedang, 2=besar)</small></td>
+        </tr>
+        <tr>
+            <td><li><b>Integritas Moral</b></li></td>
+            <td width="20%"> : {{ report.moral_integrity }}</td>
+            <td> <small>(Rentang skor: 0=kurang, 1=sedang, 2=besar)</small></td>
+        </tr>
+    </tbody>
+</table>
+</ul>
+  Sehingga Indeks Kapasitas Mental responden saat ini adalah: {{ report.capacity_index }}</p>
+<table width="100%">
+  <tbody>
+    <tr>
+      <td width="10%" class="softTable"><center><small>1</small></center></td>
+      <td width="10%" class="softTable"><center><small>2</small></center></td>
+      <td width="10%" class="softTable"><center><small>3</small></center></td>
+      <td width="10%" class="softTable"><center><small>4</small></center></td>
+      <td width="10%" class="softTable"><center><small>5</small></center></td>
+      <td width="10%" class="softTable"><center><small>6</small></center></td>
+      <td width="10%" class="softTable"><center><small>7</small></center></td>
+      <td width="10%" class="softTable"><center><small>8</small></center></td>
+      <td width="10%" class="softTable"><center><small>9</small></center></td>
+      <td width="10%" class="softTable"><center><small>10</small></center></td>
+    </tr>
+    <tr>      
+      <td class="softTable" colspan="2"><center><small>SANGAT BURUK</small></center></td>
+      <td class="softTable" colspan="2"><center><small>BURUK</small></center></td>
+      <td class="softTable" colspan="2"><center><small>SEDANG</small></center></td>
+      <td class="softTable" colspan="2"><center><small>BAIK</small></center></td>
+      <td class="softTable" colspan="2"><center><small>SANGAT BAIK</small></center></td>
+    </tr>
+  </tbody>
+</table>
+{% endif %}
+<br>
+<h3>III. PROFIL KLINIS</h3> 
+{% if report.validity_score == 0 %}
+TIDAK DAPAT DI-ANALISIS dan DI-INTERPRETASI<br>
+{% else %}
+{% if report.capacity_index < 7 %}
+<p>Gejala klinis somatik yang terkait dengan masalah psikologis. Gejala klinis emosi negatif yang berlebihan. Gejala klinis pengalaman psikologis yang aneh dan tidak wajar.</p>
+{% else %}
+<p>Gejala klinis somatik yang terkait dengan masalah psikologis. Gejala klinis emosi negatif yang berlebihan. Gejala klinis pengalaman psikologis yang aneh dan tidak wajar.</p>
+{% endif %}
+{% endif %}
+<br>
+<h3>IV. INDEKS KEPRIBADIAN DASAR</h3>
+ 
+{% if report.validity_score == 0 %}
+TIDAK DAPAT DI-ANALISIS dan DI-INTERPRETASI
+{% else %}
+<ul>
+    <table width="100%">
+    <tbody>
+        <tr>
+            <td width=""><li>Keterbukaan Pikiran <b><i>(Openness)</i></b></li></td>
+            <td width="10%"> : {{ report.Openness }}</td>
+            <td> <small>(Rentang skor: 0=kurang, 1=sedang, 2=besar)</small></td>
+        </tr>
+        <tr>
+            <td width=""><li>Keterbukaan Hati <b><i>(Conscientiousness)</i></b></li></td>
+            <td width="10%"> : {{ report.Conscientiousness }}</td>
+            <td> <small>(Rentang skor: 0=kurang, 1=sedang, 2=besar)</small></td>
+        </tr>
+        <tr>
+            <td width=""><li>Keterbukaan terhadap Orang Lain <b><i>(Extraversion)</i></b></li></td>
+            <td width="10%"> : {{ report.Extraversion }}</td>
+            <td> <small>(Rentang skor: 0=kurang, 1=sedang, 2=besar)</small></td>
+        </tr>
+        <tr>
+            <td width=""><li>Keterbukaan terhadap Kesepakatan <b><i>(Agreeableness)</i></b></li></td>
+            <td width="10%"> : {{ report.Agreeableness }}</td>
+            <td> <small>(Rentang skor: 0=kurang, 1=sedang, 2=besar)</small></td>
+        </tr>
+        <tr>
+            <td width=""><li>Keterbukaan terhadap Tekanan <b><i>(Neuroticism)</i></b></li></td>
+            <td width="10%"> : {{ report.Neuroticism }}</td>
+            <td> <small>(Rentang skor: 0=kurang, 1=sedang, 2=besar)</small></td>
+        </tr>
+    </tbody>
+</table>
+
+</ul>
+<p>Sehingga <b>INDEKS "OCEAN" (Change DNA)</b> adalah: {{ report.ocean_total }}</p>
+<table width="100%">
+  <tbody>
+    <tr>
+      <td width="10%" class="softTable"><center><small>1</small></center></td>
+      <td width="10%" class="softTable"><center><small>2</small></center></td>
+      <td width="10%" class="softTable"><center><small>3</small></center></td>
+      <td width="10%" class="softTable"><center><small>4</small></center></td>
+      <td width="10%" class="softTable"><center><small>5</small></center></td>
+      <td width="10%" class="softTable"><center><small>6</small></center></td>
+      <td width="10%" class="softTable"><center><small>7</small></center></td>
+      <td width="10%" class="softTable"><center><small>8</small></center></td>
+      <td width="10%" class="softTable"><center><small>9</small></center></td>
+      <td width="10%" class="softTable"><center><small>10</small></center></td>
+    </tr>
+    <tr>      
+      <td class="softTable" colspan="2"><center><small>SANGAT BURUK</small></center></td>
+      <td class="softTable" colspan="2"><center><small>BURUK</small></center></td>
+      <td class="softTable" colspan="2"><center><small>SEDANG</small></center></td>
+      <td class="softTable" colspan="2"><center><small>BAIK</small></center></td>
+      <td class="softTable" colspan="2"><center><small>SANGAT BAIK</small></center></td>
+    </tr>
+  </tbody>
+</table>
+{% endif %}
+<br>
+<h3>V. KESIMPULAN DAN SARAN</h3>
+ 
+{% if report.validity_score == 0 %}
+TIDAK DAPAT DI-ANALISIS dan DI-INTERPRETASI
+<br>
+<br>
+{% else %}
+<p>Dengan merujuk pada Skor Validitas, Indeks Kapasitas Mental, dan Indeks Kepribadian Dasar serta Profil Klinis tersebut di atas:</p>
+
+<p>Kesimpulan : ............................................................................... (DI-ISI)</p>
+<p>Saran : .................................................................................... (DI-ISI)</p>
+{% endif %}
+
+<p>Demikianlah laporan ini dibuat mengacu pada tes MMPI-2 yang dilaksanakan pada tanggal 16/08/2025.
+<br>
+Pembuat Laporan: </p>
+</div><div class="newPage">
+<h3><center>Basic Scale</center></h3>
+<table width="55%">
+  <tbody>
+    <tr>
+      <td width="50%">
+<canvas id="validityScaleChart" ></canvas>        
+      </td>
+      <td width="50%">
+<canvas id="clinicalScaleChart" ></canvas>        
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<h3><center>Clinical SubScale</center></h3>
+<table width="55%"><tbody><tr><td>
+<canvas id="clinicalSubChart" height="150"></canvas>
+</td></tr></tbody></table>
+</div><div class="newPage">
+<h3><center>Supplementary Scales</center></h3>
+<table width="55%"><tbody><tr><td>
+<canvas id="suppChart" height="150"></canvas>
+</td></tr></tbody></table>
+<h3><center>Content Scales</center></h3>
+<table width="55%"><tbody><tr><td>
+<canvas id="contentChart" height="150"></canvas>
+</div><div class="newPage"></div></td></tr></tbody>
+<h3><center>Restructured Clinical (RC) Scales</center></h3>
+<table width="55%"><tbody><tr><td>
+<canvas id="rcChart" height="150"></canvas>
+</td></tr></tbody></table>
+<h3><center>PSY-5 Scale</center></h3>
+<table width="55%"><tbody><tr><td>
+<canvas id="psy5Chart" height="150"></canvas>
+<!-- end --></td></tr></tbody></table>
+</div>
+</div>
+<hr>
+<p>
+  <a class="btn btn-outline-secondary" href="/admin/peserta">Back to reports</a>
+  <a class="btn btn-primary" href="/report_pdf/{{ report.id }}" target="_blank">Download PDF</a>
+</p>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+function makeLineChart(canvasId, labels, data, label, yAxisPosition = 'left'){
+  const ctx = document.getElementById(canvasId);
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: labels,
+      datasets: [{
+        label: label,
+        data: data,
+        fill: false,
+        tension: 0.2
+      }]
+    },
+    options: {
+      responsive: true,
+      scales: {
+        y: {
+          position: yAxisPosition,
+          min:30,
+          max:120,
+          beginAtZero: false,
+          ticks: {
+            stepSize:10,
+            callback: function(value) {
+              return value % 10 === 0 ? value : ''; // Hanya tampilkan angka bulat 0, 10, 20, dst
+            }
+          }
+        }
+      }
+    }
+  });
+}
+
+const charts = {{ charts|tojson }};
+makeLineChart('basicScaleChart', charts.basic.labels, charts.basic.data, 'Basic Scale (T-scores)');
+makeLineChart('validityScaleChart', charts.validity.labels, charts.validity.data, 'Validity Scale (T-scores)');
+makeLineChart('clinicalScaleChart', charts.clinical.labels, charts.clinical.data, 'Clinical Scale (T-scores)', 'right');
+makeLineChart('clinicalSubChart', charts.clinical_sub.labels, charts.clinical_sub.data, 'Clinical SubScale');
+makeLineChart('suppChart', charts.supplementary.labels, charts.supplementary.data, 'Supplementary Scales');
+makeLineChart('contentChart', charts.content.labels, charts.content.data, 'Content Scales');
+makeLineChart('rcChart', charts.rc.labels, charts.rc.data, 'RC Scales');
+makeLineChart('psy5Chart', charts.psy5.labels, charts.psy5.data, 'PSY-5');
+</script>
+{% endblock %}

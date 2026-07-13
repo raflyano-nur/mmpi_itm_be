@@ -1,0 +1,320 @@
+{% extends "base.html" %}
+{% block content %}
+    <style>
+        body {
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+    </style>
+<div class="container mt-4 mb-5">
+  <h3 class="mb-3 d-flex justify-content-center align-items-center"><strong>SOAL MMPI-2</strong></h3>
+    <h6><span class="text-primary d-flex justify-content-center align-items-center">{{ user_name }}</span></h6>
+    <h6><span class="mb-3 d-flex justify-content-center align-items-center">(ID: {{ user_id }})</span></h6>
+    <h6><span class="text-muted mb-4 d-flex justify-content-center align-items-center">Hal. {{ page }} dari 3. (Soal: 
+    {% if page==1 %}1-200{% elif page==2 %}201-400{% else %}401-567{% endif %})</span></h6>
+
+  <form id="testForm" method="post" action="{{ url_for('take_test', user_id=user_id, page=page) }}">
+    <input type="hidden" name="action" id="actionInput" value="" />
+    <input type="hidden" name="all_answers" id="allAnswersInput" value="" />
+    
+    {% if page<4 %}
+      <div class="card mb-3 shadow-sm rounded-4 p-3 question-card"> 
+        <label class="form-label fw-semibold">Tanggal : {{date}}</label>   
+    </div>{% endif %}
+
+    {% for q in questions %}
+      {% set qno = q[0] %}
+      <div class="card mb-3 shadow-sm rounded-4 p-3 question-card">
+        <label class="form-label fw-semibold">{{ qno }}. {{ q[1] }}</label>
+        <div class="d-flex gap-3 mt-2">
+          <div class="form-check form-check-inline">
+            <input class="form-check-input" type="radio" name="q{{ qno }}" id="q{{ qno }}t" value="1"
+              {% if filled.get(qno) is defined and filled.get(qno) == 1 %} checked {% endif %}>
+            <label class="form-check-label" for="q{{ qno }}t">YA</label>
+          </div>
+          <div class="form-check form-check-inline">
+            <input class="form-check-input" type="radio" name="q{{ qno }}" id="q{{ qno }}f" value="2"
+              {% if filled.get(qno) is defined and filled.get(qno) == 2 %} checked {% endif %}>
+            <label class="form-check-label" for="q{{ qno }}f">TIDAK</label>
+          </div>
+          <div class="form-check form-check-inline d-none">
+            <input class="form-check-input" type="radio" name="q{{ qno }}" id="q{{ qno }}na" value="0"
+                {% if filled.get(qno) is not defined or (filled.get(qno) != 1 and filled.get(qno) != 2) %}checked{% endif %}>
+            <label class="form-check-label" for="q{{ qno }}na">N/A</label>
+        </div>
+        </div>
+      </div>
+    {% endfor %}
+
+    <!-- hidden actions -->
+    <div class="d-none">
+      {% if page > 1 %}<button type="submit" name="action" value="prev">Prev</button>{% endif %}
+      {% if page < 3 %}<button type="submit" name="action" value="next">Next</button>{% else %}<button type="submit" name="action" value="finish">Kirim Jawaban</button>{% endif %}
+      <button type="submit" name="action" value="save">Simpan</button>
+    </div>
+  </form>
+<br>
+  <!-- Fixed bottom pagination bar -->
+  <div id="paginationBar" class="card p-3 shadow-lg rounded-4"
+       style="position:fixed; left:50%; transform:translateX(-50%);
+              bottom:10px; z-index:9999; width:min(960px,95%);
+              background:white; border-radius: 1rem; transition: all 0.25s ease-in-out;">
+    <div class="d-flex justify-content-between align-items-center">
+      <div>
+        {% if page > 1 %}
+          <button class="btn btn-outline-secondary" id="btnPrev">Prev.</button>
+        {% else %}
+          <button class="btn btn-outline-secondary" id="btnPrev" disabled>Prev.</button>
+        {% endif %}
+      </div>
+
+      <div class="text-center fw-semibold">Hal. {{ page }} dari 3</div>
+
+      <div>
+        {% if page < 3 %}
+          <button class="btn btn-primary" id="btnNext">Next</button>
+        {% else %}
+          <button class="btn btn-success" id="btnFinish">Kirim ></button>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// PERBAIKAN: Key untuk session storage - SATU key untuk semua halaman
+const STORAGE_KEY = `mmpi2_answers_{{ user_id }}`;
+const USER_ID = "{{ user_id }}";
+const CURRENT_PAGE = {{ page }};
+
+// ========================================
+// FUNGSI UTAMA: LOAD & SAVE
+// ========================================
+
+/**
+ * Load SEMUA jawaban dari session storage
+ * Returns object dengan structure: {qno: value, ...}
+ */
+function loadAllAnswersFromStorage() {
+    const saved = sessionStorage.getItem(STORAGE_KEY);
+    if (saved) {
+        try {
+            const answers = JSON.parse(saved);
+            console.log('✅ Loaded answers from storage:', Object.keys(answers).length, 'questions');
+            return answers;
+        } catch (e) {
+            console.error('❌ Error parsing stored answers:', e);
+            return {};
+        }
+    }
+    return {};
+}
+
+/**
+ * Save SEMUA jawaban ke session storage
+ * Merge dengan jawaban yang sudah ada
+ */
+function saveAllAnswersToStorage(newAnswers) {
+    try {
+        // Load existing answers
+        const existingAnswers = loadAllAnswersFromStorage();
+        
+        // Merge dengan jawaban baru (newAnswers akan overwrite existing)
+        const mergedAnswers = { ...existingAnswers, ...newAnswers };
+        
+        // Save ke storage
+        sessionStorage.setItem(STORAGE_KEY, JSON.stringify(mergedAnswers));
+        console.log('💾 Saved answers to storage:', Object.keys(mergedAnswers).length, 'total questions');
+        
+        return mergedAnswers;
+    } catch (e) {
+        console.error('❌ Error saving answers:', e);
+        return {};
+    }
+}
+
+/**
+ * Get current page answers dari form
+ */
+function getCurrentPageAnswers() {
+    const answers = {};
+    document.querySelectorAll('input[type="radio"]:checked').forEach(radio => {
+        // Extract question number dari name (format: qXXX)
+        const match = radio.name.match(/^q(\d+)$/);
+        if (match) {
+            const qno = match[1];
+            answers[qno] = radio.value;
+        }
+    });
+    console.log('📝 Current page answers:', Object.keys(answers).length, 'questions');
+    return answers;
+}
+
+/**
+ * Load jawaban ke form (untuk halaman current)
+ */
+function loadAnswersToForm(allAnswers) {
+    let loadedCount = 0;
+    Object.keys(allAnswers).forEach(qno => {
+        const value = allAnswers[qno];
+        const radio = document.querySelector(`input[name="q${qno}"][value="${value}"]`);
+        if (radio) {
+            radio.checked = true;
+            loadedCount++;
+        }
+    });
+    console.log('📥 Loaded to form:', loadedCount, 'questions');
+}
+
+/**
+ * Clear storage (hanya saat finish)
+ */
+function clearAnswersFromStorage() {
+    sessionStorage.removeItem(STORAGE_KEY);
+    console.log('🗑️ Cleared storage');
+}
+
+// ========================================
+// EVENT HANDLERS
+// ========================================
+
+const form = document.getElementById('testForm');
+const actionInput = document.getElementById('actionInput');
+const allAnswersInput = document.getElementById('allAnswersInput');
+const btnPrev = document.getElementById('btnPrev');
+const btnNext = document.getElementById('btnNext');
+const btnFinish = document.getElementById('btnFinish');
+
+/**
+ * Auto-save saat radio button berubah
+ */
+document.querySelectorAll('input[type="radio"]').forEach(radio => {
+    radio.addEventListener('change', function() {
+        // Save current page answers
+        const currentAnswers = getCurrentPageAnswers();
+        saveAllAnswersToStorage(currentAnswers);
+    });
+});
+
+/**
+ * Handle navigasi PREV
+ */
+if (btnPrev) {
+    btnPrev.addEventListener('click', function(e) {
+        e.preventDefault();
+        
+        // Save current page answers
+        const currentAnswers = getCurrentPageAnswers();
+        const allAnswers = saveAllAnswersToStorage(currentAnswers);
+        
+        // Set action dan submit
+        actionInput.value = 'prev';
+        
+        // PENTING: Kirim semua jawaban ke server via hidden input
+        allAnswersInput.value = JSON.stringify(allAnswers);
+        
+        form.submit();
+    });
+}
+
+/**
+ * Handle navigasi NEXT
+ */
+if (btnNext) {
+    btnNext.addEventListener('click', function(e) {
+        e.preventDefault();
+        
+        // Save current page answers
+        const currentAnswers = getCurrentPageAnswers();
+        const allAnswers = saveAllAnswersToStorage(currentAnswers);
+        
+        // Set action dan submit
+        actionInput.value = 'next';
+        
+        // PENTING: Kirim semua jawaban ke server via hidden input
+        allAnswersInput.value = JSON.stringify(allAnswers);
+        
+        form.submit();
+    });
+}
+
+/**
+ * Handle FINISH
+ */
+if (btnFinish) {
+    btnFinish.addEventListener('click', function(e) {
+        e.preventDefault();
+        
+        if (!confirm('Anda yakin ingin menyelesaikan dan mengirim semua jawaban?')) {
+            return;
+        }
+        
+        // Save current page answers
+        const currentAnswers = getCurrentPageAnswers();
+        const allAnswers = saveAllAnswersToStorage(currentAnswers);
+        
+        // Set action
+        actionInput.value = 'finish';
+        
+        // Kirim semua jawaban
+        allAnswersInput.value = JSON.stringify(allAnswers);
+        
+        // Clear storage setelah submit
+        clearAnswersFromStorage();
+        
+        form.submit();
+    });
+}
+
+/**
+ * Auto-save setiap 10 detik
+ */
+setInterval(function() {
+    const currentAnswers = getCurrentPageAnswers();
+    if (Object.keys(currentAnswers).length > 0) {
+        saveAllAnswersToStorage(currentAnswers);
+        console.log('⏰ Auto-saved');
+    }
+}, 10000);
+
+/**
+ * Save saat user leave page
+ */
+window.addEventListener('beforeunload', function() {
+    const currentAnswers = getCurrentPageAnswers();
+    saveAllAnswersToStorage(currentAnswers);
+});
+
+// ========================================
+// INITIALIZATION
+// ========================================
+
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('🚀 Initializing page', CURRENT_PAGE);
+    
+    // Load semua jawaban dari storage
+    const allAnswers = loadAllAnswersFromStorage();
+    
+    // Load ke form
+    loadAnswersToForm(allAnswers);
+    
+    console.log('✨ Page ready!');
+});
+
+</script>
+
+<style>
+body { background: #f4f5f7; font-family: "Segoe UI", sans-serif; }
+.question-card { transition: transform 0.15s, box-shadow 0.15s; }
+.question-card:hover { transform: translateY(-2px); box-shadow: 0 0.75rem 1.5rem rgba(0,0,0,0.15); }
+#paginationBar .btn { min-width: 100px; }
+@media (max-width: 576px){
+  #paginationBar { padding: 0.25rem; }
+  #paginationBar .btn { padding: 0.35rem 0.6rem; font-size: 0.9rem; }
+  #paginationBar { bottom: 12px; }
+}
+</style>
+
+{% endblock %}

@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laporan Jawaban Tes</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.4;
+            padding: 15px;
+            font-size: 12px;
+        }
+        
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        header {
+/*            background: linear-gradient(135deg, #2c3e50, #4a6491);*/
+/*            color: white;*/
+            padding: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .logo-container {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .logo {
+            width: auto;
+            height: 80px;
+/*            background-color: white;*/
+/*            border-radius: 50%;*/
+            display: flex;
+/*            align-items: center;*/
+/*            justify-content: center;*/
+            margin-right: 15px;
+            font-weight: bold;
+/*            color: #2c3e50;*/
+/*            box-shadow: 0 3px 5px rgba(0, 0, 0, 0.1);*/
+            overflow: hidden;
+        }
+        
+        .logo img {
+            width: auto;
+/*            height: 100%;*/
+/*            object-fit: cover;*/
+        }
+        
+        .title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+        
+        .user-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+            width: 100%;
+        }
+        
+        .info-item {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 8px 10px;
+            border-radius: 4px;
+            backdrop-filter: blur(5px);
+        }
+        
+        .info-label {
+            font-size: 12px;
+            opacity: 0.8;
+            margin-bottom: 3px;
+            width: 200px;
+            font-weight: 400;
+        }
+        .info-label3 {
+            font-size: 12px;
+            opacity: 0.8;
+            margin-bottom: 3px;
+            width: 250px;
+            font-weight: 400;
+        }
+        
+        .info-value {
+            font-size: 12px;
+            font-weight: 500;
+            min-width: 50px;
+            border-bottom: 1px solid #000;
+            width: 70%;
+            padding-left: 5px;
+        }
+        td{
+            width: 33%;
+        }
+        
+        .info-row1 {
+            display: flex;
+/*            justify-content: space-between;*/
+            padding: 2px 10px;
+/*            background-color: #eef2f7;*/
+            border: 1px solid #dde1e6;
+            font-size: 11px;
+        }
+        .info-row {
+            display: flex;
+            height:25px;
+/*            justify-content: space-between;*/
+            padding: 2px 10px;
+/*            background-color: #eef2f7;*/
+/*            border: 1px solid #dde1e6;*/
+            font-size: 11px;
+        }
+        
+        .answers-section {
+            padding: 20px;
+        }
+        
+        .section-title {
+            font-size: 16px;
+            margin-bottom: 15px;
+            color: #2c3e50;
+            border-bottom: 1px solid #4a6491;
+            padding-bottom: 5px;
+        }
+        
+        .answers-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2px;
+            justify-content: space-between;
+        }
+        
+        .answer-column {
+            flex: 1;
+            min-width: 20px;
+/*            max-width: 80px;*/
+        }
+        
+        .answer-item {
+            display: flex;
+/*            justify-content: space-between;*/
+            padding: 2px 3px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .answer-item:nth-child(odd) {
+            background-color: #f9f9f9;
+        }
+        
+        .answer-item:hover {
+            background-color: #edf2f7;
+        }
+        
+        .question-number {
+            font-weight: 500;
+            color: #4a5568;
+            width: 30px;
+        }
+        
+        .answer-value {
+            font-weight: bold;
+            color: #2c3e50;
+            min-width: 20px;
+            text-align: center;
+            background: #e2e8f0;
+            border-radius: 3px;
+            padding: 0 5px;
+        }
+        
+        .column-header {
+            display: none;
+            background-color: #4a6491;
+            color: white;
+            padding: 8px;
+            text-align: center;
+            border-radius: 4px 4px 0 0;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 11px;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 15px;
+            background-color: #2c3e50;
+            color: white;
+            margin-top: 20px;
+            font-size: 10px;
+        }
+        
+        @media print {
+            body {
+                padding: 0;
+                background: white;
+            }
+            
+            .container {
+                box-shadow: none;
+                border-radius: 0;
+            }
+            
+            .answer-item:nth-child(odd) {
+                background-color: #f5f5f5;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .logo-container {
+                justify-content: center;
+                margin-bottom: 15px;
+            }
+            
+            .user-info {
+                grid-template-columns: 1fr;
+            }
+            
+            .answer-column {
+                min-width: 130px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <table width="100%">
+                <tr height="80px">
+                    <td>
+                <div class="logo">
+                    <img height="60px" width="auto" src="{{ url_for('static', filename='images/logo_rsnd.jpg') }}" alt="Logo" style="padding-left: 20px;padding-top: 5px;">
+                </div>                        
+                    </td>
+                    <td>                        
+                <h1 class="title">LEMBAR JAWABAN (ANSWER SHEET)</h1>
+                    </td>
+                    <td>
+                    <div class="info-row1">
+                        <div class="info-label">PROGRAM STUDI</div>
+                        <div class="info-value">{{ user.program_studi or '-' }}</div>
+                    </div>
+                    <div class="info-row1">
+                        <div class="info-label">NIM</div>
+                        <div class="info-value">{{ user.nim or '-' }}</div>
+                    </div>                        
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                    <div class="info-row">
+                        <div class="info-label">Tanggal Tes (Test Date)</div>
+                        <div class="info-value">{{ report.date or '-' }}</div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label">Nomor ID (ID Number)</div>
+                        <div class="info-value">{{ user.id or '-' }}</div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label">Nama (Name)</div>
+                        <div class="info-value">{{ user.Name or '-' }}</div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label">Alamat (Address)</div>
+                        <div class="info-value">{{ user.Address or '-' }}</div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label"> </div>
+                        <div class="info-value"> </div>
+                    </div>
+                </td>
+                    <td>
+                    <div class="info-row">
+                        <div class="info-label">Tujuan Tes (Test Setting)</div>
+                        <div class="info-value">{{ report.test or '-' }}</div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label">Jenis Kelamin (Gender)</div>
+                        <div class="info-value">{{ user.Gender or '-' }}</div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label">Tanggal Lahir (Birth Date)</div>
+                        <div class="info-value">{{ user.BirthDate[:10]  or '-' }}</div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label">Umur (Age)</div>
+                        <div class="info-value">{{ user.Age or '-' }}</div>
+                    </div>
+                <div class="info-row">
+                    <div class="info-label">Test dimulai pukul</div>
+                    <div class="info-value" style="width:22%">{{ report.waktu_mulai or '-' }} </div>
+                    <div class="info-label" style="width:20%;align-items: center;padding-left: 0px;"> Selesai pukul </div>
+                    <div class="info-value" style="width:28%">{{ report.waktu_selesai or '-' }}</div>
+                </div>
+                    </td>
+                    <td>
+                    <div class="info-row">
+                        <div class="info-label3">Pendidikan Terakhir (Education)</div>
+                        <div class="info-value">{{ user.Education or '-' }}</div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label3">Status Perkawinan (Marital Status)</div>
+                        <div class="info-value">{{ user.MaritalStatus or '-' }}</div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label3">Pekerjaan (Occupation)</div>
+                        <div class="info-value">{{ user.Occupation or '-' }}</div>
+                    </div>
+                    <div class="info-row">
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label3">Tanda Tangan (Sign)</div>
+                        <div class="info-value"></div>
+                    </div>
+                    </td>
+                </tr>
+            </table>
+            
+        </div>
+        </header>
+                
+        <div class="answers-section">
+            <!-- <h2 class="section-title">JAWABAN TES (1-567)</h2> -->
+            <div class="answers-container" id="answers-container">
+                <!-- Kolom jawaban akan diisi oleh JavaScript -->
+            </div>
+        </div>
+        <!-- 
+        <footer>
+            <p>© 2025 Dokumen ini bersifat rahasia dan hanya untuk keperluan assessment.</p>
+        </footer> -->
+    </div>
+
+    <script>
+        // Data jawaban dari Flask
+        const answers = {{ answers|tojson }};
+        
+        // Fungsi untuk membuat kolom jawaban
+        function createAnswerColumns() {
+            const container = document.getElementById('answers-container');
+            container.innerHTML = '';
+            
+            const totalQuestions = 567;
+            const questionsPerColumn = 25;
+            const totalColumns = Math.ceil(totalQuestions / questionsPerColumn);
+            
+            for (let col = 0; col < totalColumns; col++) {
+                const columnDiv = document.createElement('div');
+                columnDiv.className = 'answer-column';
+                
+                // Header kolom
+                const startQuestion = col * questionsPerColumn + 1;
+                const endQuestion = Math.min((col + 1) * questionsPerColumn, totalQuestions);
+                const headerDiv = document.createElement('div');
+                headerDiv.className = 'column-header';
+                headerDiv.textContent = `${startQuestion}-${endQuestion}`;
+                columnDiv.appendChild(headerDiv);
+                
+                // Isi kolom
+                for (let i = startQuestion; i <= endQuestion; i++) {
+                    const answerItem = document.createElement('div');
+                    answerItem.className = 'answer-item';
+                    
+                    const questionNumber = document.createElement('span');
+                    questionNumber.className = 'question-number';
+                    questionNumber.textContent = `${i}.`;
+                    
+                    const answerValue = document.createElement('span');
+                    answerValue.className = 'answer-value';
+                    answerValue.textContent = answers[i] !== undefined && answers[i] !== null ? answers[i] : '-';
+                    
+                    answerItem.appendChild(questionNumber);
+                    answerItem.appendChild(answerValue);
+                    columnDiv.appendChild(answerItem);
+                }
+                
+                container.appendChild(columnDiv);
+            }
+        }
+        
+        // Inisialisasi tampilan
+        createAnswerColumns();
+    </script>
+</body>
+</html>

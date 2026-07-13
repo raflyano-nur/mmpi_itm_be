@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex flex-column min-vh-100">
+
+  <!-- Konten -->
+  <div class="container mt-5 mb-5 flex-grow-1">
+    <h2 class="mb-4 text-center">Halo Admin, {{ user }}!</h2>
+    <p class="text-center text-muted mb-5">Ini adalah halaman dashboard khusus admin.</p>
+
+    <div class="row g-4" style="justify-content: center;">
+      <!-- Daftar Member -->
+      <div class="col-12 col-md-6 col-lg-3">
+        <a href="{{ url_for('admin_list_member') }}" class="text-decoration-none">
+          <div class="card shadow-lg p-4 text-center h-100 hover-card">
+            <i class="bi bi-person-badge-fill display-4 mb-3"></i>
+            <h5 class="card-title">Pendaftaran Peserta Baru</h5>
+            <p class="card-text text-muted">Halaman untuk pendaftaran member</p>
+          </div>
+        </a>
+      </div>
+
+      <!-- Daftar Peserta -->
+      <div class="col-12 col-md-6 col-lg-3">
+        <a href="{{ url_for('admin_list_peserta') }}" class="text-decoration-none">
+          <div class="card shadow-lg p-4 text-center h-100 hover-card">
+            <i class="bi bi-people-fill display-4 mb-3"></i>
+            <h5 class="card-title">Daftar Peserta</h5>
+            <p class="card-text text-muted">Berdasarkan tanggal register</p>
+          </div>
+        </a>
+      </div>
+      
+      <!-- Daftar Admin -->
+      <div class="col-12 col-md-6 col-lg-3">
+        <a href="{{ url_for('list_admin') }}" class="text-decoration-none">
+          <div class="card shadow-lg p-4 text-center h-100 hover-card">
+            <i class="bi bi-people-fill display-4 mb-3"></i>
+            <h5 class="card-title">Daftar Admin</h5>
+            <p class="card-text text-muted">Berdasarkan tanggal register</p>
+          </div>
+        </a>
+      </div>
+
+      <!-- Hasil Test -->
+      <!-- <div class="col-12 col-md-6 col-lg-3">
+        <a href="{{ url_for('admin_hasil_test') }}" class="text-decoration-none">
+          <div class="card shadow-lg p-4 text-center h-100 hover-card">
+            <i class="bi bi-file-earmark-text-fill display-4 mb-3"></i>
+            <h5 class="card-title">Hasil Test</h5>
+            <p class="card-text text-muted">Hanya yang sudah mengikuti test</p>
+          </div>
+        </a>
+      </div> -->
+
+      <!-- Laporan Hasil Test -->
+      <div class="col-12 col-md-6 col-lg-3">
+        <a href="{{ url_for('download_mdb') }}" class="text-decoration-none">
+          <div class="card shadow-lg p-4 text-center h-100 hover-card">
+            <i class="bi bi-download display-4 mb-3"></i>
+            <h5 class="card-title">Laporan Hasil Test</h5>
+            <p class="card-text text-muted">Semua hasil test member & bisa diunduh</p>
+          </div>
+        </a>
+      </div>
+      <div class="col-9" style="justify-content: center;">
+          <div class="card shadow-lg p-4 text-center h-100 hover-card">
+            <small>Import file excel   data peserta 'xlsx', 'xls'</small>
+            <form method="post" action="/upload" enctype="multipart/form-data"><center>
+                <input type="file" class="form-control my-2" name="file" accept=".xlsx,.xls" style="max-width: 300px;">
+              </center>
+                <input type="submit" class="btn btn-success btn-sm d-inline" value="Upload">
+            </form>
+          </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="text-center mt-auto py-4 bg-light border-top">
+    <p class="mb-0 small text-muted">
+      &copy; 2025 <strong>Rumah Sakit Nasional Diponegoro</strong>.<br>
+      All rights reserved. Developed by <strong>Indotelemed</strong>.
+    </p>
+  </footer>
+
+</div>
+
+<style>
+.hover-card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  border-radius: 1rem;
+}
+.hover-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+}
+
+/* Layout sticky footer */
+html, body {
+  height: 100%;
+  margin: 0;
+}
+.min-vh-100 {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+footer {
+  width: 100%;
+}
+
+/* Responsive tweaks */
+@media (max-width: 576px) {
+  h2 { font-size: 1.5rem; }
+  .card-title { font-size: 1rem; }
+  .card-text { font-size: 0.85rem; }
+  .display-4 { font-size: 2rem; }
+  .hover-card { padding: 1.5rem; }
+}
+</style>
+{% endblock %}

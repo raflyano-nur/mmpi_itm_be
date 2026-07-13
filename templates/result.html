@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Hasil Import</title>
+</head>
+<body>
+    <h2>Data yang Berhasil Diimport</h2>
+    <table border="1">
+        <tr>
+            <th>ID</th>
+            <th>No</th>
+            <th>Nama</th>
+            <th>Tanggal Lahir</th>
+            <th>Jenis Kelamin</th>
+        </tr>
+        {% for item in results %}
+        <tr>
+            <td>{{ item.id }}</td>
+            <td>{{ item.no }}</td>
+            <td>{{ item.nama }}</td>
+            <td>{{ item.tanggal_lahir }}</td>
+            <td>{{ item.jenis_kelamin }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    <br>
+    <a href="/">Upload lagi</a>
+</body>
+</html>

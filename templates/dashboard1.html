@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-5 text-center">
+  <!-- Card wrapper -->
+  <div class="card shadow-lg border-0 rounded-4 p-4 p-md-5 mx-auto" style="max-width: 700px; background: #ffffff;">
+    <div class="card-body">
+      <h2 class="card-title fw-bold mb-3">Selamat datang!</h2>
+      <h4 class="text-primary fw-semibold mb-1">{{ user_name }}</h4>
+      <h5 class="text-muted mb-4">(ID: {{ user_id }})</h5>
+      <p class="card-text mb-4">
+        Selamat bergabung dalam <span class="fw-bold">MMPI-2 Test RSND</span>. 
+        Anda bisa melanjutkan test dengan menekan tombol <span class="badge bg-primary">Mulai Test</span>.
+      </p>
+
+      <!-- Buttons -->
+      <div class="d-flex justify-content-center gap-3 flex-wrap">
+        <a href="{{ url_for('profile_user', user_id=session['user_id']) }}" 
+           class="btn btn-outline-primary btn-lg shadow-sm px-4 py-2 rounded-pill">
+          <i class="bi bi-person-circle me-2"></i> Profile Anda
+        </a>
+        <!-- NEW: Informasi MMPI-2 -->
+        <a href="{{ url_for('info_mmpi') }}" 
+           class="btn btn-info btn-lg shadow-sm px-4 py-2 rounded-pill text-white">
+          <i class="bi bi-info-circle me-2"></i> Informasi MMPI-2
+        </a>
+      </div>
+    </div>
+  </div>
+    <br><br>
+  <!-- Footer -->
+  <footer class="text-center mt-auto py-4 bg-white border-top">
+    <p class="mb-0 small text-muted">
+      &copy; 2025 <strong>Rumah Sakit Nasional Diponegoro</strong>.<br>
+      All rights reserved. Developed by <strong>Indotelemed</strong>.
+    </p>
+  </footer>
+
+</div>
+
+<!-- Optional custom styles -->
+<style>
+body {
+    background: #ffffff;
+}
+.card {
+    transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+}
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 1rem 2rem rgba(0,0,0,0.2);
+}
+footer {
+  width: 100%;
+  background-color: #ffffff;
+}
+</style>
+{% endblock %}

@@ -1,0 +1,262 @@
+{% extends "base.html" %} {% block content %}
+<div class="container mt-5 mb-5">
+  <h2 class="text-center mb-4 fw-bold">Daftar Peserta MMPI-2</h2>
+
+  <!-- Form pencarian -->
+  <form
+    method="GET"
+    action="{{ url_for('admin_list_peserta') }}"
+    id="searchForm"
+    class="mb-4"
+  >
+    <div class="filter-box shadow-sm p-3 rounded">
+      <div class="row g-3 align-items-end">
+      <!-- Pencarian Nama/ID -->
+        <div class="col-md-4">
+          <label for="q" class="form-label fw-semibold"
+            >Nama / ID Peserta</label
+          >
+          <input
+            type="text"
+            id="q"
+            class="form-control"
+            name="q"
+            placeholder="Ketik untuk mencari..."
+            value="{{ request.args.get('q','') }}"
+          />
+        </div>
+
+        <!-- Tanggal Mulai -->
+        <div class="col-md-3">
+          <label for="start_date" class="form-label fw-semibold"
+            >Dari Tanggal</label
+          >
+          <input
+            type="date"
+            id="start_date"
+            class="form-control"
+            name="start_date"
+            value="{{ request.args.get('start_date','') }}"
+          />
+        </div>
+
+        <!-- Tanggal Akhir -->
+        <div class="col-md-3">
+          <label for="end_date" class="form-label fw-semibold"
+            >Sampai Tanggal</label
+          >
+          <input
+            type="date"
+            id="end_date"
+            class="form-control"
+            name="end_date"
+            value="{{ request.args.get('end_date','') }}"
+          />
+        </div>
+
+        <!-- Tombol Cari (untuk filter tanggal saja) -->
+        <div class="col-md-2 d-grid">
+          <button class="btn btn-primary fw-semibold" type="submit">
+            🔍 Cari
+          </button>
+        </div>
+      </div>
+    </div>
+  </form>
+
+  <script>
+    // Auto submit saat ketik di input pencarian nama/ID
+    document.getElementById("q").addEventListener("input", function () {
+      clearTimeout(this.delay);
+      this.delay = setTimeout(() => {
+        document.getElementById("searchForm").submit();
+      }, 500); // jeda 0.5 detik biar tidak terlalu sering reload
+    });
+  </script>
+
+  <style>
+    /* Styling filter box */
+    .filter-box {
+      background: #f8f9fa;
+      border: 1px solid #dee2e6;
+    }
+    .filter-box label {
+      font-size: 0.9rem;
+      color: #333;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .filter-box .row {
+        flex-direction: column;
+      }
+      .filter-box .col-md-4,
+      .filter-box .col-md-3,
+      .filter-box .col-md-2 {
+        width: 100%;
+      }
+      .filter-box .d-grid {
+        margin-top: 0.5rem;
+      }
+    }
+  </style>
+
+  {% if peserta %}
+  <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+    {% for member in peserta %}
+    <div class="col">
+      <div class="card shadow-sm h-100 border-0">
+        <div class="card-body">
+          <h5 class="card-title fw-semibold">{{ member['Name'] }}</h5>
+          <p class="card-text mb-1">
+            <strong>ID:</strong> {{ member['IDNumber'] }}
+          </p>
+          <p class="card-text mb-1">
+            <strong>TGL. Lahir:</strong> {{ member['Birthdate'] }}
+          </p>
+          <p class="card-text mb-1">
+            <strong>Gender:</strong> {{ member['Gender'] }} / Age : {{
+            member['Age'] }} Thn
+          </p>
+          <p class="card-text mb-1">
+            <strong>Pekerjaan:</strong> {{ member['Occupation'] }}
+          </p>
+          <p class="card-text mb-1">
+            <strong>Status Perkawinan:</strong> {{ member['MaritalStatus'] }}
+          </p>
+          <p class="card-text mb-1">
+            <strong>Rujukan dari:</strong> {{ member['ReferredBy'] }}
+          </p>
+          <p class="card-text">
+            <strong>Register:</strong> {{ member['tgl_register'] }}
+          </p>
+          <!-- <p class="card-text"><strong>Role Model:</strong> {{ member['role'] }}</p> -->
+
+          <div class="mt-3 d-flex justify-content-between">
+            <a
+              href="{{ url_for('edit_member', idnumber=member['IDNumber']) }}"
+              class="btn btn-sm btn-primary"
+              >Edit</a
+            >
+            {% if member['is_active'] == 0 %}
+            <a
+              href="{{ url_for('aktif', idnumber=member['IDNumber']) }}"
+              class="btn btn-sm btn-success"
+              >Aktivasi</a
+            >
+            {% else %}
+            <a
+              href="{{ url_for('non_aktif', idnumber=member['IDNumber']) }}"
+              class="btn btn-sm btn-warning"
+              >Non Aktifkan</a
+            >
+            {% endif %}
+            <a
+              href="{{ url_for('answer', report_id=member['IDNumber']) }}"
+              class="btn btn-sm btn-success"
+              >Jawaban</a
+            >
+            <a
+              href="{{ url_for('delete_member', idnumber=member['IDNumber']) }}"
+              class="btn btn-sm btn-danger"
+              onclick="return confirm('Apakah Anda yakin ingin menghapus peserta ini?');"
+              >Hapus</a
+            >
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="alert alert-info text-center">Belum ada peserta.</div>
+  {% endif %} {% if total_pages > 1 %}
+  <nav aria-label="Page navigation" class="mt-4">
+    <ul class="pagination justify-content-center">
+      <!-- Tombol Previous -->
+      <li class="page-item {% if page == 1 %}disabled{% endif %}">
+        <a
+          class="page-link"
+          href="{{ url_for('admin_list_peserta', q=q, start_date=start_date, end_date=end_date, page=page-1) }}"
+          >« Prev</a
+        >
+      </li>
+
+      <!-- Nomor Halaman -->
+      {% for p in range(1, total_pages + 1) %}
+      <li class="page-item {% if page == p %}active{% endif %}">
+        <a
+          class="page-link"
+          href="{{ url_for('admin_list_peserta', q=q, start_date=start_date, end_date=end_date, page=p) }}"
+          >{{ p }}</a
+        >
+      </li>
+      {% endfor %}
+
+      <!-- Tombol Next -->
+      <li class="page-item {% if page == total_pages %}disabled{% endif %}">
+        <a
+          class="page-link"
+          href="{{ url_for('admin_list_peserta', q=q, start_date=start_date, end_date=end_date, page=page+1) }}"
+          >Next »</a
+        >
+      </li>
+    </ul>
+  </nav>
+  {% endif %}
+
+  <div class="text-center mt-4">
+    <a
+      href="{{ url_for('admin_dashboard') }}"
+      class="btn btn-secondary btn-lg shadow-sm"
+      >Kembali ke Dashboard</a
+    >
+  </div>
+</div>
+
+<style>
+  /* Card hover effect */
+  .card {
+    border-radius: 0.75rem;
+    background-color: #ffffff;
+    transition: all 0.3s ease-in-out;
+  }
+  .card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.15);
+  }
+
+  /* Input pencarian */
+  .input-group input {
+    border-radius: 0.5rem 0 0 0.5rem;
+  }
+  .input-group button {
+    border-radius: 0 0.5rem 0.5rem 0;
+  }
+
+  /* Responsive font & spacing */
+  @media (max-width: 576px) {
+    h2 {
+      font-size: 1.5rem;
+    }
+    .card-title {
+      font-size: 1rem;
+    }
+    .card-text {
+      font-size: 0.875rem;
+    }
+    .btn-lg {
+      padding: 0.5rem 1rem;
+      font-size: 0.9rem;
+    }
+    .input-group {
+      flex-direction: column;
+    }
+    .input-group input,
+    .input-group button {
+      border-radius: 0.5rem !important;
+      margin-bottom: 0.5rem;
+    }
+  }
+</style>
+{% endblock %}

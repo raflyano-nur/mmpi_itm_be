@@ -1,0 +1,60 @@
+<tbody id="pesertaTbody">
+        {% for member in peserta %}
+        <tr>
+          <td>
+            <input type="checkbox" name="selected_peserta" value="{{ member['IDNumber'] }}" 
+              class="form-check-input peserta-checkbox" onchange="updateSelectedCount()">
+          </td>
+          <td><span class="fw-semibold">{{ member['IDNumber'] }}</span></td>
+          <td>{{ member['Name'] }}</td>
+          <td>{{ member['Birthdate'] | datetimeformat('%d %b %Y') }}</td>
+          <td>{{ member['Gender'] }} / {{ member['Age'] }} th</td>
+          <td>{{ member['Occupation'] or '-' }}</td>
+          <td>
+            {% if member['is_active'] == 1 %}
+              <span class="badge bg-success px-3 py-2">Terverifikasi</span>
+            {% else %}
+              <span class="badge bg-danger px-3 py-2">Belum Verifikasi</span>
+            {% endif %}
+          </td>
+          <td>{{ member['tgl_register'] | datetimeformat('%d %b %Y') }}</td>
+          <td class="text-center">
+            <div class="d-flex justify-content-center gap-2">
+              <!-- Edit -->
+              <a href="{{ url_for('edit_member', idnumber=member['IDNumber']) }}"
+                class="btn btn-sm btn-action btn-edit" title="Edit Data">
+                <i class="fas fa-pen"></i>
+              </a>
+
+              <!-- Lihat Jawaban -->
+              <a href="{{ url_for('answer', report_id=member['IDNumber']) }}"
+                class="btn btn-sm btn-action btn-view" title="Lihat Jawaban">
+                <i class="fas fa-file-alt"></i>
+              </a>
+
+              <!-- Verifikasi / Batalkan -->
+              {% if member['is_active'] == 0 %}
+                <button type="button" class="btn btn-sm btn-action btn-verify single-action"
+                  data-action="verifikasi" data-id="{{ member['IDNumber'] }}" data-name="{{ member['Name'] }}"
+                  title="Verifikasi Peserta">
+                  <i class="fas fa-check"></i>
+                </button>
+              {% else %}
+                <button type="button" class="btn btn-sm btn-action btn-cancel single-action"
+                  data-action="batalkan_verifikasi" data-id="{{ member['IDNumber'] }}" data-name="{{ member['Name'] }}"
+                  title="Batalkan Verifikasi">
+                  <i class="fas fa-undo-alt"></i>
+                </button>
+              {% endif %}
+
+              <!-- Hapus -->
+              <button type="button" class="btn btn-sm btn-action btn-delete single-action"
+                data-action="hapus" data-id="{{ member['IDNumber'] }}" data-name="{{ member['Name'] }}"
+                title="Hapus Peserta">
+                <i class="fas fa-trash"></i>
+              </button>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>

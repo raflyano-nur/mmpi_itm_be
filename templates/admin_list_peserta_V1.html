@@ -1,0 +1,355 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+  /* === GENERAL BUTTON STYLE === */
+  .btn-action {
+    border: none !important;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease-in-out;
+    font-weight: 600;
+  }
+
+  .btn-action i {
+    font-size: 15px;
+  }
+
+  /* === SPECIFIC COLORS === */
+  .btn-edit {
+    background-color: #e8f0ff !important;
+    color: #0d6efd !important;
+  }
+  .btn-edit:hover {
+    background-color: #0d6efd !important;
+    color: #fff !important;
+  }
+
+  .btn-view {
+    background-color: #e3f6ff !important;
+    color: #0dcaf0 !important;
+  }
+  .btn-view:hover {
+    background-color: #0dcaf0 !important;
+    color: #fff !important;
+  }
+
+  .btn-verify {
+    background-color: #e6f5ec !important;
+    color: #198754 !important;
+  }
+  .btn-verify:hover {
+    background-color: #198754 !important;
+    color: #fff !important;
+  }
+
+  .btn-cancel {
+    background-color: #fff3cd !important;
+    color: #856404 !important;
+  }
+  .btn-cancel:hover {
+    background-color: #ffc107 !important;
+    color: #fff !important;
+  }
+
+  .btn-delete {
+    background-color: #fde8e8 !important;
+    color: #dc3545 !important;
+  }
+  .btn-delete:hover {
+    background-color: #dc3545 !important;
+    color: #fff !important;
+  }
+
+  /* Optional: agar button di luar tabel punya jarak & tinggi seragam */
+  .verifyBtn, .cancelVerifyBtn, .deleteBtn {
+    min-width: 100px;
+    height: 40px;
+    border-radius: 8px;
+    font-size: 14px;
+  }
+
+  .verifyBtn i, .cancelVerifyBtn i, .deleteBtn i {
+    margin-right: 5px;
+  }
+</style>
+
+
+<div class="container py-5">
+  <div class="text-center mb-5">
+    <h2 class="fw-bold text-primary mb-2">📋 Daftar Peserta MMPI-2</h2>
+    <p class="text-muted">Kelola data peserta dan status verifikasi mereka di sini</p>
+  </div>
+
+  <!-- Filter & Search Box -->
+  <form method="GET" action="{{ url_for('admin_list_peserta') }}" id="searchForm" class="mb-4">
+    <div class="card shadow-sm border-0">
+      <div class="card-body bg-light">
+        <div class="row g-3 align-items-end">
+          <div class="col-md-4">
+            <label for="q" class="form-label fw-semibold">Nama / ID Peserta</label>
+            <input type="text" id="q" name="q" class="form-control"
+              placeholder="🔍 Ketik untuk mencari..." value="{{ request.args.get('q','') }}">
+          </div>
+
+          <div class="col-md-3">
+            <label for="start_date" class="form-label fw-semibold">Dari Tanggal</label>
+            <input type="date" id="start_date" name="start_date" class="form-control"
+              value="{{ request.args.get('start_date','') }}">
+          </div>
+
+          <div class="col-md-3">
+            <label for="end_date" class="form-label fw-semibold">Sampai Tanggal</label>
+            <input type="date" id="end_date" name="end_date" class="form-control"
+              value="{{ request.args.get('end_date','') }}">
+          </div>
+
+          <div class="col-md-2 d-grid">
+            <button type="submit" class="btn btn-primary fw-semibold">
+              <i class="fas fa-search me-1"></i> Cari
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </form>
+
+  <!-- Bulk Action Section -->
+  {% if peserta %}
+  <div class="card border-0 shadow-sm mb-3">
+    <div class="card-body bg-light">
+      <div class="row align-items-center">
+        <div class="col-md-6">
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="selectAll" onchange="selectAll(this)">
+            <label for="selectAll" class="form-check-label fw-semibold">Pilih Semua</label>
+          </div>
+          <small class="text-muted">
+            <span id="selectedCount">0</span> peserta terpilih
+          </small>
+        </div>
+        <div class="col-md-6 text-end">
+  <button type="button" class="btn btn-icon btn-sm btn-action btn-verify verifyBtn" onclick="verifikasiSelected()" disabled>
+    <i class="fas fa-check"></i> Verifikasi
+  </button>
+  <button type="button" class="btn btn-icon btn-sm btn-action btn-cancel cancelVerifyBtn" onclick="batalkanVerifikasiSelected()" disabled>
+    <i class="fas fa-undo-alt"></i> Batal
+  </button>
+  <button type="button" class="btn btn-icon btn-sm btn-action btn-delete deleteBtn" onclick="hapusSelected()" disabled>
+    <i class="fas fa-trash"></i> Hapus
+  </button>
+</div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="table-responsive shadow-sm rounded">
+    <table class="table align-middle table-hover">
+      <thead class="table-primary">
+        <tr>
+          <th width="40"><input type="checkbox" onchange="selectAll(this)" id="selectAllTop"></th>
+          <th>ID Peserta</th>
+          <th>Nama</th>
+          <th>Tanggal Lahir</th>
+          <th>Gender / Usia</th>
+          <th>Pekerjaan</th>
+          <th>Status</th>
+          <th>Tanggal Register</th>
+          <th class="text-center">Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for member in peserta %}
+        <tr>
+          <td>
+            <input type="checkbox" name="selected_peserta" value="{{ member['IDNumber'] }}" class="form-check-input">
+          </td>
+          <td><span class="fw-semibold">{{ member['IDNumber'] }}</span></td>
+          <td>{{ member['Name'] }}</td>
+          <td>{{ member['Birthdate'] }}</td>
+          <td>{{ member['Gender'] }} / {{ member['Age'] }} th</td>
+          <td>{{ member['Occupation'] or '-' }}</td>
+          <td>
+            {% if member['is_active'] == 1 %}
+            <span class="badge bg-success px-3 py-2">Terverifikasi</span>
+            {% else %}
+            <span class="badge bg-danger px-3 py-2">Belum Verifikasi</span>
+            {% endif %}
+          </td>
+          <td>{{ member['tgl_register'] }}</td>
+          <td class="text-center">
+  <div class="d-flex justify-content-center gap-2">
+    <!-- Edit -->
+    <a
+      href="{{ url_for('edit_member', idnumber=member['IDNumber']) }}"
+      class="btn btn-icon btn-sm btn-action btn-edit"
+      title="Edit Data"
+    >
+      <i class="fas fa-pen"></i>
+    </a>
+
+    <!-- Lihat Jawaban -->
+    <a
+      href="{{ url_for('answer', report_id=member['IDNumber']) }}"
+      class="btn btn-icon btn-sm btn-action btn-view"
+      title="Lihat Jawaban"
+    >
+      <i class="fas fa-file-alt"></i>
+    </a>
+
+    <!-- Verifikasi / Batalkan -->
+    {% if member['is_active'] == 0 %}
+      <a
+        href="{{ url_for('verifikasi_peserta', idnumber=member['IDNumber']) }}"
+        class="btn btn-icon btn-sm btn-action btn-verify"
+        title="Verifikasi Peserta"
+        onclick="return confirm('Verifikasi peserta {{ member['Name'] }}?')"
+      >
+        <i class="fas fa-check"></i>
+      </a>
+    {% else %}
+      <a
+        href="{{ url_for('batalkan_verifikasi_peserta', idnumber=member['IDNumber']) }}"
+        class="btn btn-icon btn-sm btn-action btn-cancel"
+        title="Batalkan Verifikasi"
+        onclick="return confirm('Batalkan verifikasi peserta {{ member['Name'] }}?')"
+      >
+        <i class="fas fa-undo-alt"></i>
+      </a>
+    {% endif %}
+
+    <!-- Hapus -->
+    <a
+      href="{{ url_for('delete_member', idnumber=member['IDNumber']) }}"
+      class="btn btn-icon btn-sm btn-action btn-delete"
+      title="Hapus Peserta"
+      onclick="return confirm('Hapus peserta {{ member['Name'] }}? Tindakan ini tidak dapat dibatalkan!')"
+    >
+      <i class="fas fa-trash"></i>
+    </a>
+  </div>
+</td>
+
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="alert alert-info text-center shadow-sm mt-4">
+    <i class="fas fa-info-circle me-2"></i> Belum ada peserta terdaftar.
+  </div>
+  {% endif %}
+
+  <!-- Pagination -->
+  {% if total_pages > 1 %}
+  <nav class="mt-4">
+    <ul class="pagination justify-content-center">
+      <li class="page-item {% if page == 1 %}disabled{% endif %}">
+        <a class="page-link" href="{{ url_for('admin_list_peserta', q=q, start_date=start_date, end_date=end_date, page=page-1) }}">
+          « Sebelumnya
+        </a>
+      </li>
+      {% for p in range(1, total_pages + 1) %}
+      <li class="page-item {% if page == p %}active{% endif %}">
+        <a class="page-link" href="{{ url_for('admin_list_peserta', q=q, start_date=start_date, end_date=end_date, page=p) }}">{{ p }}</a>
+      </li>
+      {% endfor %}
+      <li class="page-item {% if page == total_pages %}disabled{% endif %}">
+        <a class="page-link" href="{{ url_for('admin_list_peserta', q=q, start_date=start_date, end_date=end_date, page=page+1) }}">
+          Selanjutnya »
+        </a>
+      </li>
+    </ul>
+  </nav>
+  {% endif %}
+
+  <div class="text-center mt-4">
+    <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-secondary shadow-sm px-4">
+      <i class="fas fa-arrow-left me-2"></i> Kembali ke Dashboard
+    </a>
+  </div>
+</div>
+
+<script>
+  // Auto search
+  document.getElementById("q").addEventListener("input", function () {
+    clearTimeout(this.delay);
+    this.delay = setTimeout(() => document.getElementById("searchForm").submit(), 600);
+  });
+
+function getSelectedIds() {
+  return Array.from(document.querySelectorAll('input[name="selected_peserta"]:checked'))
+    .map(cb => cb.value);
+}
+
+function updateSelectedCount() {
+  const selected = getSelectedIds().length;
+  document.getElementById('selectedCount').textContent = selected;
+  document.querySelectorAll('.verifyBtn, .cancelVerifyBtn, .deleteBtn')
+    .forEach(btn => btn.disabled = selected === 0);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('input[name="selected_peserta"]').forEach(cb => cb.addEventListener('change', updateSelectedCount));
+  updateSelectedCount();
+});
+
+function bulkAction(action) {
+  const selected = getSelectedIds();
+  if (selected.length === 0) {
+    alert("Tidak ada peserta yang dipilih!");
+    return;
+  }
+
+  let confirmMsg = "";
+  if (action === "verifikasi") confirmMsg = `Verifikasi ${selected.length} peserta terpilih?`;
+  else if (action === "batalkan_verifikasi") confirmMsg = `Batalkan verifikasi ${selected.length} peserta?`;
+  else if (action === "hapus") confirmMsg = `Hapus ${selected.length} peserta terpilih? Tindakan ini tidak dapat dibatalkan!`;
+
+  if (!confirm(confirmMsg)) return;
+
+  // Buat form sementara dan submit seperti normal POST
+  const form = document.createElement("form");
+  form.method = "POST";
+  form.action = "/admin/bulk_action_peserta";
+
+  const idsInput = document.createElement("input");
+  idsInput.type = "hidden";
+  idsInput.name = "selected_ids";
+  idsInput.value = selected.join(",");
+
+  const actionInput = document.createElement("input");
+  actionInput.type = "hidden";
+  actionInput.name = "action";
+  actionInput.value = action;
+
+  form.appendChild(idsInput);
+  form.appendChild(actionInput);
+
+  document.body.appendChild(form);
+  form.submit();
+}
+
+
+// Tombol handler
+function verifikasiSelected() {
+  bulkAction("verifikasi");
+}
+
+function batalkanVerifikasiSelected() {
+  bulkAction("batalkan_verifikasi");
+}
+
+function hapusSelected() {
+  bulkAction("hapus");
+}
+</script>
+
+
+{% endblock %}

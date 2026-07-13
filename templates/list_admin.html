@@ -1,0 +1,628 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- SweetAlert2 CSS -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+
+<style>
+  /* === GENERAL BUTTON STYLE === */
+  .btn-action {
+    border: none !important;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease-in-out;
+    font-weight: 600;
+  }
+
+  .btn-action i {
+    font-size: 15px;
+  }
+
+  /* === SPECIFIC COLORS === */
+  .btn-edit {
+    background-color: #e8f0ff !important;
+    color: #0d6efd !important;
+  }
+  .btn-edit:hover {
+    background-color: #0d6efd !important;
+    color: #fff !important;
+  }
+
+  .btn-verify {
+    background-color: #e6f5ec !important;
+    color: #198754 !important;
+  }
+  .btn-verify:hover {
+    background-color: #198754 !important;
+    color: #fff !important;
+  }
+
+  .btn-cancel {
+    background-color: #fff3cd !important;
+    color: #856404 !important;
+  }
+  .btn-cancel:hover {
+    background-color: #ffc107 !important;
+    color: #fff !important;
+  }
+
+  .btn-delete {
+    background-color: #fde8e8 !important;
+    color: #dc3545 !important;
+  }
+  .btn-delete:hover {
+    background-color: #dc3545 !important;
+    color: #fff !important;
+  }
+
+  /* === BULK BUTTON STYLE === */
+  .verifyBtn, .cancelVerifyBtn, .deleteBtn {
+    min-width: 100px;
+    height: 40px;
+    border-radius: 8px;
+    font-size: 14px;
+    padding: 0 16px;
+  }
+
+  .verifyBtn i, .cancelVerifyBtn i, .deleteBtn i {
+    margin-right: 5px;
+  }
+
+  /* === CHECKBOX STYLING === */
+  .form-check-input:checked {
+    background-color: #0d6efd;
+    border-color: #0d6efd;
+  }
+
+  /* === SWEETALERT CUSTOM === */
+  .swal2-popup {
+    border-radius: 15px;
+  }
+</style>
+
+<div class="container py-5">
+  <div class="d-flex justify-content-between align-items-center mb-5">
+    <div>
+      <h2 class="fw-bold text-primary mb-2">📋 Daftar Peserta MMPI-2</h2>
+      <p class="text-muted mb-0">Kelola data Admin dan status verifikasi mereka di sini</p>
+    </div>
+    <div>
+      <a href="{{ url_for('register_admin') }}" class="btn btn-success shadow-sm px-4">
+        <i class="fas fa-user-plus me-2"></i> Tambah Admin Baru
+      </a>
+    </div>
+  </div>
+
+  <!-- Filter & Search Box -->
+  <form method="GET" action="{{ url_for('list_admin') }}" id="searchForm" class="mb-4">
+    <div class="card shadow-sm border-0">
+      <div class="card-body bg-light">
+        <div class="row g-3 align-items-end">
+          <div class="col-md-4">
+            <label for="q" class="form-label fw-semibold">Nama / ID Admin</label>
+            <input type="text" id="q" name="q" class="form-control"
+              placeholder="🔍 Ketik untuk mencari..." value="{{ request.args.get('q','') }}">
+          </div>
+
+          <div class="col-md-3">
+            <label for="start_date" class="form-label fw-semibold">Dari Tanggal</label>
+            <input type="date" id="start_date" name="start_date" class="form-control"
+              value="{{ request.args.get('start_date','') }}">
+          </div>
+
+          <div class="col-md-3">
+            <label for="end_date" class="form-label fw-semibold">Sampai Tanggal</label>
+            <input type="date" id="end_date" name="end_date" class="form-control"
+              value="{{ request.args.get('end_date','') }}">
+          </div>
+
+          <div class="col-md-2 d-grid">
+            <button type="submit" class="btn btn-primary fw-semibold">
+              <i class="fas fa-search me-1"></i> Cari
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </form>
+
+  <!-- Bulk Action Section -->
+  {% if peserta %}
+  <div class="card border-0 shadow-sm mb-3">
+    <div class="card-body bg-light">
+      <div class="row align-items-center">
+        <div class="col-md-6">
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="selectAll" onchange="toggleSelectAll(this)">
+            <label for="selectAll" class="form-check-label fw-semibold">Pilih Semua</label>
+          </div>
+          <small class="text-muted">
+            <span id="selectedCount">0</span> peserta terpilih
+          </small>
+        </div>
+        <div class="col-md-6 text-end">
+          <button type="button" class="btn btn-verify verifyBtn" onclick="verifikasiSelected()">
+            <i class="fas fa-check"></i> Verifikasi
+          </button>
+          <button type="button" class="btn btn-cancel cancelVerifyBtn" onclick="batalkanVerifikasiSelected()">
+            <i class="fas fa-undo-alt"></i> Batalkan
+          </button>
+          <button type="button" class="btn btn-delete deleteBtn" onclick="hapusSelected()">
+            <i class="fas fa-trash"></i> Hapus
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="table-responsive shadow-sm rounded">
+    <table class="table align-middle table-hover mb-0">
+      <thead class="table-primary">
+        <tr>
+          <th width="40">
+            <input type="checkbox" onchange="toggleSelectAll(this)" id="selectAllTop" class="form-check-input">
+          </th>
+          <th>ID Admin</th>
+          <th>Nama</th>
+          <th>Tanggal Lahir</th>
+          <th>Gender / Usia</th>
+          <th>Pekerjaan</th>
+          <th>Status</th>
+          <th>Tanggal Register</th>
+          <th class="text-center">Aksi</th>
+        </tr>
+      </thead>
+      <tbody id="pesertaTbody">
+        {% for member in peserta %}
+        <tr>
+          <td>
+            <input type="checkbox" name="selected_peserta" value="{{ member['IDNumber'] }}" 
+              class="form-check-input peserta-checkbox" onchange="updateSelectedCount()">
+          </td>
+          <td><span class="fw-semibold">{{ member['IDNumber'] }}</span></td>
+          <td>{{ member['Name'] }}</td>
+          <td>{{ member['Birthdate'] | datetimeformat('%d %b %Y') }}</td>
+          <td>{{ member['Gender'] }} / {{ member['Age'] }} th</td>
+          <td>{{ member['Occupation'] or '-' }}</td>
+          <td>
+            {% if member['is_active'] == 1 %}
+              <span class="badge bg-success px-3 py-2">Terverifikasi</span>
+            {% else %}
+              <span class="badge bg-danger px-3 py-2">Belum Verifikasi</span>
+            {% endif %}
+          </td>
+          <td>{{ member['tgl_register'] | datetimeformat('%d %b %Y') }}</td>
+          <td class="text-center">
+            <div class="d-flex justify-content-center gap-2">
+              <!-- Edit -->
+              <a href="{{ url_for('edit_admin', idnumber=member['IDNumber']) }}"
+                class="btn btn-sm btn-action btn-edit" title="Edit Data">
+                <i class="fas fa-pen"></i>
+              </a>
+
+              <!-- Lihat Jawaban
+              <a href="{{ url_for('answer', report_id=member['IDNumber']) }}"
+                class="btn btn-sm btn-action btn-view" title="Lihat Jawaban">
+                <i class="fas fa-file-alt"></i>
+              </a> -->
+
+              <!-- Verifikasi / Batalkan -->
+              {% if member['is_active'] == 0 %}
+                <button type="button" class="btn btn-sm btn-action btn-verify single-action"
+                  data-action="verifikasi" data-id="{{ member['IDNumber'] }}" data-name="{{ member['Name'] }}"
+                  title="Verifikasi Peserta">
+                  <i class="fas fa-check"></i>
+                </button>
+              {% else %}
+                <button type="button" class="btn btn-sm btn-action btn-cancel single-action"
+                  data-action="batalkan_verifikasi" data-id="{{ member['IDNumber'] }}" data-name="{{ member['Name'] }}"
+                  title="Batalkan Verifikasi">
+                  <i class="fas fa-undo-alt"></i>
+                </button>
+              {% endif %}
+
+              <!-- Hapus -->
+              <button type="button" class="btn btn-sm btn-action btn-delete single-action"
+                data-action="hapus" data-id="{{ member['IDNumber'] }}" data-name="{{ member['Name'] }}"
+                title="Hapus Peserta">
+                <i class="fas fa-trash"></i>
+              </button>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="alert alert-info text-center shadow-sm mt-4">
+    <i class="fas fa-info-circle me-2"></i> Belum ada Admin terdaftar.
+  </div>
+  {% endif %}
+
+  <!-- Pagination -->
+  {% if total_pages > 1 %}
+  <nav class="mt-4">
+    <ul class="pagination justify-content-center">
+      <li class="page-item {% if page == 1 %}disabled{% endif %}">
+        <a class="page-link" href="{{ url_for('list_admin', q=q, start_date=start_date, end_date=end_date, page=page-1) }}">
+          « Sebelumnya
+        </a>
+      </li>
+      {% for p in range(1, total_pages + 1) %}
+      <li class="page-item {% if page == p %}active{% endif %}">
+        <a class="page-link" href="{{ url_for('list_admin', q=q, start_date=start_date, end_date=end_date, page=p) }}">{{ p }}</a>
+      </li>
+      {% endfor %}
+      <li class="page-item {% if page == total_pages %}disabled{% endif %}">
+        <a class="page-link" href="{{ url_for('list_admin', q=q, start_date=start_date, end_date=end_date, page=page+1) }}">
+          Selanjutnya »
+        </a>
+      </li>
+    </ul>
+  </nav>
+  {% endif %}
+
+  <div class="text-center mt-4">
+    <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-secondary shadow-sm px-4">
+      <i class="fas fa-arrow-left me-2"></i> Kembali ke Dashboard
+    </a>
+  </div>
+</div>
+
+<!-- SweetAlert2 JS -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+  // === AJAX SEARCH TANPA RELOAD ===
+  const searchInput = document.getElementById("q");
+  const searchForm = document.getElementById("searchForm");
+
+  if (searchInput && searchForm) {
+    let delay;
+    searchInput.addEventListener("input", () => {
+      clearTimeout(delay);
+      delay = setTimeout(async () => {
+        const params = new URLSearchParams(new FormData(searchForm)).toString();
+
+        try {
+          const response = await fetch(`/admin/admin_tbody?${params}`);
+          const html = await response.text();
+
+          const tbody = document.getElementById("pesertaTbody");
+          if (tbody) {
+            tbody.innerHTML = html;
+            bindTableEvents();
+            updateSelectedCount();
+            showAlert("Hasil pencarian diperbarui", "info");
+          }
+        } catch (err) {
+          console.error("❌ Gagal melakukan pencarian:", err);
+          showAlert("Gagal memuat hasil pencarian!", "error");
+        }
+      }, 600);
+    });
+  }
+
+  // === PILIH SEMUA ===
+  function toggleSelectAll(source) {
+    const checkboxes = document.querySelectorAll('.peserta-checkbox');
+    checkboxes.forEach(cb => cb.checked = source.checked);
+    
+    // Sync semua checkbox "select all"
+    document.getElementById("selectAllTop").checked = source.checked;
+    document.getElementById("selectAll").checked = source.checked;
+    
+    updateSelectedCount();
+  }
+
+  // === UPDATE COUNTER ===
+  function updateSelectedCount() {
+    const selectedCount = getSelectedIds().length;
+    document.getElementById("selectedCount").textContent = selectedCount;
+    
+    // Update status checkbox "select all"
+    const allCheckboxes = document.querySelectorAll('.peserta-checkbox');
+    const checkedCheckboxes = document.querySelectorAll('.peserta-checkbox:checked');
+    const allSelected = allCheckboxes.length > 0 && allCheckboxes.length === checkedCheckboxes.length;
+    
+    document.getElementById("selectAll").checked = allSelected;
+    document.getElementById("selectAllTop").checked = allSelected;
+  }
+
+  // === AMBIL ID TERPILIH ===
+  function getSelectedIds() {
+    return Array.from(document.querySelectorAll('.peserta-checkbox:checked')).map(cb => cb.value);
+  }
+
+  // === AMBIL STATUS PESERTA DARI TABEL ===
+  function getSelectedStatus() {
+    return Array.from(document.querySelectorAll('.peserta-checkbox:checked'))
+      .map(cb => {
+        const row = cb.closest("tr");
+        const badge = row.querySelector(".badge");
+        return badge && badge.classList.contains("bg-success") ? 1 : 0;
+      });
+  }
+
+  // === RESET ALL CHECKBOXES ===
+  function resetAllCheckboxes() {
+    document.querySelectorAll('.peserta-checkbox').forEach(cb => {
+        cb.checked = false;
+    });
+    document.getElementById("selectAll").checked = false;
+    document.getElementById("selectAllTop").checked = false;
+    updateSelectedCount();
+  }
+
+  // === ALERT NOTIFIKASI DENGAN SWEETALERT2 ===
+  function showAlert(message, type = 'success') {
+    const iconMap = {
+      'success': 'success',
+      'error': 'error',
+      'warning': 'warning',
+      'info': 'info'
+    };
+
+    Swal.fire({
+      icon: iconMap[type] || 'success',
+      title: message,
+      toast: true,
+      position: 'top-end',
+      showConfirmButton: false,
+      timer: 3000,
+      timerProgressBar: true,
+      didOpen: (toast) => {
+        toast.addEventListener('mouseenter', Swal.stopTimer)
+        toast.addEventListener('mouseleave', Swal.resumeTimer)
+      }
+    });
+  }
+
+  // === RELOAD TABEL BODY ===
+  async function reloadTbody() {
+    try {
+      const currentUrl = new URL(window.location.href);
+      const params = new URLSearchParams(currentUrl.search);
+      
+      const response = await fetch(`/admin/admin_tbody?${params.toString()}`);
+      const html = await response.text();
+      
+      const tbody = document.getElementById("pesertaTbody");
+      if (tbody) {
+        tbody.innerHTML = html;
+        bindTableEvents();
+        updateSelectedCount();
+      }
+    } catch (err) {
+      console.error("❌ Gagal reload tbody:", err);
+      showAlert("Gagal memuat ulang data peserta!", "error");
+    }
+  }
+
+  // === BIND EVENT DI TABEL ===
+  function bindTableEvents() {
+    // Checkbox listener
+    document.querySelectorAll('.peserta-checkbox').forEach(cb => {
+      cb.addEventListener("change", updateSelectedCount);
+    });
+
+    // Tombol aksi individu
+    document.querySelectorAll(".single-action").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const action = btn.dataset.action;
+        const id = btn.dataset.id;
+        const name = btn.dataset.name;
+        await singleAction(action, id, name);
+      });
+    });
+  }
+
+  // === BULK ACTION (VERIFIKASI / BATALKAN / HAPUS) ===
+  async function bulkAction(action) {
+    const selected = getSelectedIds();
+    
+    if (selected.length === 0) {
+      showAlert("Tidak ada Admin yang dipilih!", "warning");
+      return;
+    }
+
+    // Cek status peserta
+    const statusList = getSelectedStatus();
+    const allSame = statusList.every(s => s === statusList[0]);
+    
+    if (!allSame) {
+      showAlert("Admin yang dipilih memiliki status berbeda! Pilih Admin dengan status yang sama.", "warning");
+      return;
+    }
+
+    // Cegah aksi tidak sesuai status
+    const allVerified = statusList[0] === 1;
+    if (action === "verifikasi" && allVerified) {
+      showAlert("Semua Admin yang dipilih sudah terverifikasi!", "info");
+      return;
+    }
+    if (action === "batalkan_verifikasi" && !allVerified) {
+      showAlert("Admin yang dipilih belum terverifikasi!", "info");
+      return;
+    }
+
+    // Konfirmasi aksi dengan SweetAlert2
+    const confirmConfig = {
+      verifikasi: {
+        title: 'Konfirmasi Verifikasi',
+        text: `Verifikasi ${selected.length} Admin terpilih?`,
+        icon: 'question',
+        confirmButtonColor: '#198754',
+        confirmButtonText: 'Ya, Verifikasi!'
+      },
+      batalkan_verifikasi: {
+        title: 'Konfirmasi Pembatalan',
+        text: `Batalkan verifikasi ${selected.length} Admin?`,
+        icon: 'warning',
+        confirmButtonColor: '#ffc107',
+        confirmButtonText: 'Ya, Batalkan!'
+      },
+      hapus: {
+        title: 'Konfirmasi Penghapusan',
+        html: `<strong>HAPUS ${selected.length} Admin terpilih?</strong><br><br>Tindakan ini TIDAK DAPAT dibatalkan!`,
+        icon: 'warning',
+        confirmButtonColor: '#dc3545',
+        confirmButtonText: 'Ya, Hapus!',
+        cancelButtonColor: '#6c757d'
+      }
+    };
+
+    const result = await Swal.fire({
+      ...confirmConfig[action],
+      showCancelButton: true,
+      cancelButtonText: 'Batal'
+    });
+
+    if (!result.isConfirmed) return;
+
+    // Loading state
+    Swal.fire({
+      title: 'Memproses...',
+      text: 'Mohon tunggu sebentar',
+      allowOutsideClick: false,
+      didOpen: () => {
+        Swal.showLoading();
+      }
+    });
+
+    try {
+      const response = await fetch("/admin/bulk_action_peserta", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Requested-With": "XMLHttpRequest"
+        },
+        body: JSON.stringify({ 
+          selected_ids: selected, 
+          action: action 
+        })
+      });
+
+      const result = await response.json();
+      
+      Swal.close();
+
+      if (result.success) {
+        showAlert(result.message || "Aksi berhasil dilakukan!", "success");
+        await reloadTbody();
+        resetAllCheckboxes();
+      } else {
+        showAlert(result.message || "Gagal melakukan aksi!", "error");
+      }
+
+    } catch (error) {
+      console.error("❌ Error bulkAction:", error);
+      Swal.close();
+      showAlert("Terjadi kesalahan pada server!", "error");
+    }
+  }
+
+  // === AKSI INDIVIDUAL (1 PESERTA) ===
+  async function singleAction(action, id, name) {
+    const confirmConfig = {
+      verifikasi: {
+        title: 'Konfirmasi Verifikasi',
+        text: `Verifikasi Admin "${name}"?`,
+        icon: 'question',
+        confirmButtonColor: '#198754',
+        confirmButtonText: 'Ya, Verifikasi!'
+      },
+      batalkan_verifikasi: {
+        title: 'Konfirmasi Pembatalan',
+        text: `Batalkan verifikasi Admin "${name}"?`,
+        icon: 'warning',
+        confirmButtonColor: '#ffc107',
+        confirmButtonText: 'Ya, Batalkan!'
+      },
+      hapus: {
+        title: 'Konfirmasi Penghapusan',
+        html: `<strong>HAPUS Admin "${name}"?</strong><br><br>Tindakan ini TIDAK DAPAT dibatalkan!`,
+        icon: 'warning',
+        confirmButtonColor: '#dc3545',
+        confirmButtonText: 'Ya, Hapus!',
+        cancelButtonColor: '#6c757d'
+      }
+    };
+
+    const result = await Swal.fire({
+      ...confirmConfig[action],
+      showCancelButton: true,
+      cancelButtonText: 'Batal'
+    });
+
+    if (!result.isConfirmed) return;
+
+    // Loading state
+    Swal.fire({
+      title: 'Memproses...',
+      text: 'Mohon tunggu sebentar',
+      allowOutsideClick: false,
+      didOpen: () => {
+        Swal.showLoading();
+      }
+    });
+
+    try {
+      const response = await fetch("/admin/bulk_action_peserta", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Requested-With": "XMLHttpRequest"
+        },
+        body: JSON.stringify({ 
+          selected_ids: [id], 
+          action: action 
+        })
+      });
+
+      const result = await response.json();
+      
+      Swal.close();
+      
+      if (result.success) {
+        showAlert(result.message || "Aksi berhasil dilakukan!", "success");
+        await reloadTbody();
+        resetAllCheckboxes();
+      } else {
+        showAlert(result.message || "Gagal melakukan aksi!", "error");
+      }
+      
+    } catch (error) {
+      console.error("❌ Error singleAction:", error);
+      Swal.close();
+      showAlert("Terjadi kesalahan pada server!", "error");
+    }
+  }
+
+  // === HANDLER TOMBOL BULK ===
+  function verifikasiSelected() { 
+    bulkAction("verifikasi"); 
+  }
+  
+  function batalkanVerifikasiSelected() { 
+    bulkAction("batalkan_verifikasi"); 
+  }
+  
+  function hapusSelected() { 
+    bulkAction("hapus"); 
+  }
+
+  // === INITIAL BIND SAAT HALAMAN LOAD ===
+  document.addEventListener("DOMContentLoaded", () => {
+    bindTableEvents();
+    updateSelectedCount();
+  });
+</script>
+
+{% endblock %}

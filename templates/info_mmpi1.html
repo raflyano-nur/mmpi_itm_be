@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container my-5">
+  <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
+    <div class="row g-0">
+      <!-- Left: hero / ilustrasi -->
+      <div class="col-lg-4 d-none d-lg-flex align-items-center justify-content-center bg-light text-white p-4">
+        <div class="text-center">
+          <img src="{{ url_for('static', filename='images/logo_rsnd.jpg') }}" alt="Logo RSND" class="img-fluid mb-3" style="max-height:90px;">
+          <h4 class="fw-bold text-dark">MMPI-2</h4>
+          <p class="small mb-0 text-dark">Poliklinik Kejiwaan — RSND Semarang</p>
+        </div>
+      </div>
+
+      <!-- Right: content -->
+      <div class="col-lg-8 p-4 p-md-5 bg-light">
+        <div class="d-flex align-items-start justify-content-between mb-3">
+          <div>
+            <h2 class="mb-1">📖 Keterangan MMPI-2 Assessment</h2>
+            <p class="text-muted mb-0">Informasi lengkap, peraturan sebelum tes, dan ketentuan penting terkait pelaksanaan MMPI-2 di RSND Semarang.</p>
+          </div>
+          <div class="ms-3 d-none d-md-block">
+            <span class="badge bg-info text-dark">567 item • Ya/Tidak</span>
+          </div>
+        </div>
+
+        <hr>
+
+        <!-- Overview -->
+        <section class="mb-4">
+          <h5 class="fw-semibold">Apa itu MMPI-2?</h5>
+          <p>
+            <strong>MMPI-2 (Minnesota Multiphasic Personality Inventory-2)</strong> adalah instrumen psikologis
+            yang digunakan untuk mengevaluasi aspek kepribadian, kesehatan mental, dan potensi gangguan psikologis.
+            Tes ini terdiri dari <strong>567 pernyataan</strong> yang dijawab dengan pilihan <em>Ya (True)</em> atau <em>Tidak (False)</em>.
+          </p>
+        </section>
+
+        <!-- Accordion for rules, purpose, terms -->
+        <div class="accordion mb-4" id="infoAccordion">
+
+          <div class="accordion-item">
+            <h3 class="accordion-header" id="headingPurpose">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapsePurpose" aria-expanded="false" aria-controls="collapsePurpose">
+                ⚖️ Tujuan Tes
+              </button>
+            </h3>
+            <div id="collapsePurpose" class="accordion-collapse collapse" aria-labelledby="headingPurpose" data-bs-parent="#infoAccordion">
+              <div class="accordion-body">
+                <ul>
+                  <li>Membantu dalam proses <strong>diagnosis psikologis / psikiatris</strong>.</li>
+                  <li>Menjadi bahan pertimbangan dalam <strong>evaluasi klinis, konseling, dan terapi</strong>.</li>
+                  <li>Digunakan dalam bidang <strong>psikologi industri, pendidikan, dan forensik</strong> untuk memahami profil kepribadian.</li>
+                  <li>Mendukung dokter atau psikolog dalam menyusun <strong>rencana penanganan</strong>.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-item">
+            <h3 class="accordion-header" id="headingRules">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseRules" aria-expanded="false" aria-controls="collapseRules">
+                📝 Peraturan Sebelum Tes
+              </button>
+            </h3>
+            <div id="collapseRules" class="accordion-collapse collapse" aria-labelledby="headingRules" data-bs-parent="#infoAccordion">
+              <div class="accordion-body">
+                <ol>
+                  <li>Kerjakan sendiri tanpa bantuan orang lain.</li>
+                  <li>Jangan terburu-buru — bacalah setiap pernyataan dengan teliti sebelum menjawab.</li>
+                  <li>Jawablah <strong>jujur</strong> sesuai kondisi saat ini, bukan berdasarkan harapan.</li>
+                  <li>Hindari membandingkan jawaban dengan peserta lain.</li>
+                  <li>Pastikan kondisi fisik fit (cukup istirahat, tidak lapar/terlalu lelah).</li>
+                  <li>Tidak diperkenankan mengulang atau mengganti jawaban setelah dikirim.</li>
+                </ol>
+                <div class="alert alert-warning mt-3 mb-0">
+                  <strong>Tips:</strong> Bila Anda merasa terganggu secara emosional, konsultasikan dulu dengan petugas sebelum melanjutkan tes.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-item">
+            <h3 class="accordion-header" id="headingTerms">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTerms" aria-expanded="false" aria-controls="collapseTerms">
+                📌 Ketentuan Tes & Hasil
+              </button>
+            </h3>
+            <div id="collapseTerms" class="accordion-collapse collapse" aria-labelledby="headingTerms" data-bs-parent="#infoAccordion">
+              <div class="accordion-body">
+                <ul>
+                  <li><strong>Jumlah soal:</strong> 567 item.</li>
+                  <li><strong>Waktu pengerjaan:</strong> rata-rata 60–90 menit (tidak dibatasi ketat).</li>
+                  <li><strong>Format jawaban:</strong> Ya (True) / Tidak (False).</li>
+                  <li>Hasil akan diproses oleh sistem dan <strong>diinterpretasikan oleh Psikolog / Psikiater</strong> berwenang.</li>
+                  <li>Tes ini bukan penilaian benar/salah, tetapi alat untuk memahami pola kepribadian.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-item">
+            <h3 class="accordion-header" id="headingConfidential">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseConfidential" aria-expanded="false" aria-controls="collapseConfidential">
+                ⚠️ Kerahasiaan & Catatan Penting
+              </button>
+            </h3>
+            <div id="collapseConfidential" class="accordion-collapse collapse" aria-labelledby="headingConfidential" data-bs-parent="#infoAccordion">
+              <div class="accordion-body">
+                <p>
+                  Hasil tes bersifat <strong>rahasia</strong> dan hanya digunakan oleh tenaga profesional untuk keperluan klinis.
+                  Interpretasi akhir akan diberikan oleh <strong>Psikolog Klinis / Psikiater RSND Semarang</strong>.
+                </p>
+                <p class="mb-0">
+                  Jika Anda memiliki kekhawatiran terkait privasi atau penggunaan data, silakan hubungi pihak Poliklinik sebelum melakukan tes.
+                </p>
+              </div>
+            </div>
+          </div>
+
+        </div> <!-- end accordion -->
+
+        <!-- Quick info cards -->
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="border rounded p-3 h-100">
+              <h6 class="mb-2">📍 Lokasi</h6>
+              <p class="small mb-0">Poliklinik Kejiwaan, Gedung Rawat Jalan RSND Semarang (Tembalang)</p>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="border rounded p-3 h-100">
+              <h6 class="mb-2">🕒 Jam Layanan</h6>
+              <p class="small mb-0">Senin - Jumat, 08.00 - 15.00 WIB (jadwal dapat berubah; konfirmasi via telepon)</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="d-flex gap-2 flex-wrap mt-4">
+          <a href="{{ url_for('take_test', user_id=session.get('user_id', 0), page=1) }}" class="btn btn-primary btn-lg">
+            ▶️ Mulai Tes
+          </a>
+          <a href="{{ url_for('profile_user', user_id=session.get('user_id', 0)) }}" class="btn btn-outline-secondary btn-lg">
+            👤 Profil Saya
+          </a>
+          <a href="mailto:poliklinik@rsnd.example" class="btn btn-outline-info btn-lg">
+            ✉️ Hubungi Poliklinik
+          </a>
+        </div>
+
+      </div> <!-- end right col -->
+    </div> <!-- end row -->
+  </div>
+
+  
+  <!-- Footer -->
+  <footer class="text-center mt-auto py-4 bg-light border-top">
+    <p class="mb-0 small text-muted">
+      &copy; 2025 <strong>Rumah Sakit Nasional Diponegoro</strong>.<br>
+      All rights reserved. Developed by <strong>Indotelemed</strong>.
+    </p>
+  </footer>
+
+
+</div>
+
+<!-- Custom responsive tweaks -->
+<style>
+  .card .accordion-button::after { /* larger caret */
+    transform: rotate(0deg);
+  }
+  @media (max-width: 991px) {
+    .card .col-lg-4 { display: none; } /* hide hero on small screens */
+  }
+  /* make lists comfortable on mobile */
+  .accordion-body ul, .accordion-body ol {
+    padding-left: 1rem;
+    margin-bottom: 0;
+  }
+  .info-badge {
+    font-size: 0.85rem;
+  }
+</style>
+{% endblock %}

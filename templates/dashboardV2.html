@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block content %}
+<style type="text/css">
+  .form-control{
+    max-width: 300px;
+    border: 2px solid skyblue;
+  }
+  .checkbox{
+    border: 2px solid skyblue;
+  }
+</style>
+<div class="container mt-5 text-center">
+  <!-- Card wrapper -->
+  <div class="card shadow-lg border-0 rounded-4 p-4 p-md-5 mx-auto" style="max-width: 700px; background: #ffffff;">
+    <div class="card-body">
+      <h2 class="card-title fw-bold mb-3">Selamat datang!</h2>
+      <h4 class="text-primary fw-semibold mb-1">{{ user_name }}</h4>
+      <h5 class="text-muted mb-4">(ID: {{ user_id }})</h5>
+      <p class="card-text mb-4">
+        Selamat bergabung dalam <span class="fw-bold">MMPI-2 Test RSND</span>. 
+        Anda bisa melanjutkan test dengan menekan tombol <span class="badge bg-danger">Mulai Test.</span><br>
+        Persiapkan diri anda dengan baik sebelum memulai tes MMPI-2 ini..
+      </p>
+
+      <!-- Buttons -->
+      <div class="d-flex justify-content-center gap-3 flex-wrap">
+        <a href="{{ url_for('edit_profile') }}" 
+           class="btn btn-outline-primary btn-lg shadow-sm px-4 py-2 rounded-pill">
+          <i class="bi bi-person-circle me-2"></i>👨‍💼 Profile
+        </a>
+        <!-- NEW: Informasi MMPI-2 -->
+        <a href="{{ url_for('info_mmpi', user_id=session['user_id']) }}" 
+           class="btn btn-outline-success btn-lg shadow-sm px-4 py-2 rounded-pill">
+          <i class="bi bi-info-circle me-2"></i>💡 Info
+        </a>
+      </div>
+      <form id="formSetting" method="post" action="{{ url_for('take_testsetting') }}">    <br>   
+    <h3 class="form-label">Keperluan</h3>   
+    <input type="hidden" name="TestDate" id="TestDate" value="{{date}}" required/> 
+    <input type="hidden" name="TimeStart" id="TimeStart" value="{{time_start}}" required/> <center>
+    <input type="text" name="TestSetting" class="form-control" id="TestSetting" placeholder="Kolom ini wajib di isi" value="" required/> </center>
+    <!-- <label class="form-label fw-semibold">Score Initial</label>    -->
+    <input type="checkbox" class="checkbox" id="agreementCheckbox">
+    Dengan ini saya menyatakan bahwa seluruh data dan informasi yang saya berikan dalam formulir ini adalah benar dan dapat dipertanggungjawabkan. Saya memahami bahwa apabila di kemudian hari ditemukan ketidaksesuaian data, maka konsekuensi yang timbul menjadi tanggung jawab sepenuhnya.
+    <input type="hidden" name="ScoreInitial" id="ScoreInitial" value="" required/><br>
+          <button class="btn btn-success d-none" id="btnMulai"><i class="bi bi-info-circle me-2 mx-auto"></i> ▶️ Mulai Tes</button>
+  </form>
+    </div>
+  </div>
+    <br><br>
+    <script type="text/javascript">      
+      document.addEventListener('DOMContentLoaded', function() {
+        const btnMulai = document.getElementById('btnMulai');
+        const form = document.getElementById('formSetting');
+        const checkbox = document.getElementById('agreementCheckbox');
+        const testSettingInput = document.getElementById('TestSetting');
+        
+        // Fungsi untuk mengecek kondisi tombol
+        function checkButtonStatus() {
+          const isChecked = checkbox.checked;
+          const isTestSettingFilled = testSettingInput.value.trim() !== '';
+          
+          if (isChecked && isTestSettingFilled) {
+            btnMulai.classList.remove('d-none');
+          } else {
+            btnMulai.classList.add('d-none');
+          }
+        }
+        
+        // Event listener untuk checkbox
+        if(checkbox) {
+          checkbox.addEventListener('change', checkButtonStatus);
+        }
+        
+        // Event listener untuk input TestSetting
+        if(testSettingInput) {
+          testSettingInput.addEventListener('input', checkButtonStatus);
+          testSettingInput.addEventListener('change', checkButtonStatus);
+        }
+        
+        // Event listener untuk tombol Mulai
+        if(btnMulai && form) {
+          btnMulai.addEventListener('click', function(e) {
+            // Validasi akhir sebelum submit
+            if (!checkbox.checked || testSettingInput.value.trim() === '') {
+              e.preventDefault();
+              alert('Harap centang persetujuan dan isi field keperluan terlebih dahulu!');
+              return;
+            }
+            form.submit();
+          });
+        }
+      });
+    </script>
+  <!-- Footer -->
+  <footer class="text-center mt-auto py-4 bg-white border-top">
+    <p class="mb-0 small text-muted">
+      &copy; 2025 <strong>Rumah Sakit Nasional Diponegoro</strong>.<br>
+      All rights reserved. Developed by <strong>Indotelemed</strong>.
+    </p>
+  </footer>
+
+</div>
+
+<!-- Optional custom styles -->
+<style>
+body {
+    background: #ffffff;
+}
+.card {
+    transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+}
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 1rem 2rem rgba(0,0,0,0.2);
+}
+footer {
+  width: 100%;
+  background-color: #ffffff;
+}
+</style>
+{% endblock %}

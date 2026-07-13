@@ -1,0 +1,428 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container d-flex justify-content-center align-items-center py-5">
+        <div class="card-main" style="max-width: 800px; width: 100%;">
+            <div class="card-header">
+                <div class="d-flex align-items-center">
+                    <div class="icon-container">
+                        <i class="fas fa-user-edit fa-lg"></i>
+                    </div>
+                    <div>
+                        <h3 class="mb-0">Edit Data Peserta</h3>
+                        <p class="mb-0 opacity-75">Perbarui informasi peserta dengan data terbaru</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card-body">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category }} d-flex align-items-center">
+                                <i class="fas fa-{% if category == 'success' %}check-circle{% else %}exclamation-triangle{% endif %} me-2"></i>
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+                
+                <form method="POST" action="{{ url_for('edit_member', idnumber=member['IDNumber']) }}">
+                    <div class="section-title">
+                        <i class="fas fa-id-card me-2"></i>Informasi Pribadi
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="idnumber" class="form-label">ID Number</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light"><i class="fas fa-id-badge"></i></span>
+                                <input type="text" class="form-control" id="idnumber" name="idnumber" value="{{ member['IDNumber'] }}" readonly>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="nama" class="form-label">Nama Lengkap</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light"><i class="fas fa-user"></i></span>
+                                <input type="text" class="form-control" id="nama" name="nama" value="{{ member['Name'] }}" required>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="address" class="form-label">Alamat</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light"><i class="fas fa-home"></i></span>
+                            <input type="text" class="form-control" id="address" name="address" value="{{ member['Address'] }}">
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="gender" class="form-label">Jenis Kelamin</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light"><i class="fas fa-venus-mars"></i></span>
+                                <select class="form-select" id="gender" name="gender">
+                                    <option value="">-- Pilih --</option>
+                                    <option value="L" {% if member['Gender'] == 'Laki-laki' or member['Gender'] == 'L' %}selected{% endif %}>Laki-laki</option>
+                                    <option value="P" {% if member['Gender'] == 'Perempuan' or member['Gender'] == 'P' %}selected{% endif %}>Perempuan</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="birthdate" class="form-label">Tanggal Lahir</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light"><i class="fas fa-calendar-alt"></i></span>
+                                <input type="date" class="form-control" id="birthdate" name="birthdate" value="{{ birthdate }}">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="section-title">
+                        <i class="fas fa-user-graduate me-2"></i>Informasi Lainnya
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="age" class="form-label">Usia</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light"><i class="fas fa-birthday-cake"></i></span>
+                                <input type="number" class="form-control" id="age" name="age" value="{{ member['Age'] }}" readonly>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="education" class="form-label">Pendidikan</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light"><i class="fas fa-graduation-cap"></i></span>
+                                <input type="text" class="form-control" id="education" name="education" value="{{ member['Education'] }}">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="marital" class="form-label">Status Pernikahan</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light"><i class="fas fa-heart"></i></span>
+                                <select class="form-select" id="marital" name="marital">
+                                    <option value="">--Pilih--</option>
+                                    <option value="Belum Menikah" {% if member['MaritalStatus']=='Belum Menikah' %}selected{% endif %}>Belum Menikah</option>
+                                    <option value="Menikah" {% if member['MaritalStatus']=='Menikah' %}selected{% endif %}>Menikah</option>
+                                    <option value="Cerai" {% if member['MaritalStatus']=='Cerai' %}selected{% endif %}>Cerai</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="occupation" class="form-label">Pekerjaan</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light"><i class="fas fa-briefcase"></i></span>
+                                <input type="text" class="form-control" id="occupation" name="occupation" value="{{ member['Occupation'] }}">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="section-title">
+                        <i class="fas fa-users me-2"></i>Informasi Keanggotaan
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="referredby" class="form-label">Dirujuk Oleh</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light"><i class="fas fa-user-friends"></i></span>
+                            <input type="text" class="form-control" id="referredby" name="referredby" value="{{ member['ReferredBy'] }}">
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="role" class="form-label">Role Model</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light"><i class="fas fa-user-tag"></i></span>
+                            <select class="form-select" id="role" name="role" required>
+                                <option value="user" {% if member['role']=='user' %}selected{% endif %}>User</option>
+                                <option value="admin" {% if member['role']=='admin' %}selected{% endif %}>Admin</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('admin_list_peserta') }}" class="btn btn-secondary me-md-2">
+                            <i class="fas fa-arrow-left me-2"></i>Kembali
+                        </a>
+                        <button type="submit" class="btn btn-sussess">
+                            <i class="fas fa-save me-2"></i>Simpan Perubahan
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+<style>
+        :root {
+            --primary-color: #4361ee;
+            --secondary-color: #3f37c9;
+            --accent-color: #4cc9f0;
+            --light-bg: #f8f9fa;
+            --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            --hover-shadow: 0 15px 35px rgba(0, 0, 0, 0.12);
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .card-main {
+            border: none;
+            border-radius: 20px;
+            box-shadow: var(--card-shadow);
+            transition: all 0.3s ease;
+            overflow: hidden;
+            background: white;
+        }
+        
+        .card-main:hover {
+            box-shadow: var(--hover-shadow);
+        }
+        
+        .card-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 1.5rem 2rem;
+            border-bottom: none;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .card-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            transform: rotate(30deg);
+        }
+        
+        .card-body {
+            padding: 2rem;
+        }
+        
+        .form-label {
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 0.5rem;
+        }
+        
+        .form-control, .form-select {
+            border-radius: 10px;
+            padding: 0.75rem 1rem;
+            border: 1px solid #e1e5eb;
+            transition: all 0.3s;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.25rem rgba(67, 97, 238, 0.15);
+        }
+        
+        .btn-sussess {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border: none;
+            border-radius: 10px;
+            padding: 0.75rem 1.5rem;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .btn-sussess:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 14px rgba(67, 97, 238, 0.3);
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            border: none;
+            border-radius: 10px;
+            padding: 0.75rem 1.5rem;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .btn-secondary:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+        }
+        
+        .icon-container {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 50px;
+            height: 50px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            margin-right: 15px;
+        }
+        
+        .section-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--primary-color);
+            margin: 1.5rem 0 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .alert {
+            border-radius: 10px;
+            border: none;
+            padding: 1rem 1.5rem;
+        }
+        
+        .floating-label {
+            position: relative;
+        }
+        
+        .floating-label .form-control {
+            padding-top: 1.5rem;
+        }
+        
+        .floating-label label {
+            position: absolute;
+            top: 0.5rem;
+            left: 1rem;
+            font-size: 0.8rem;
+            color: #6c757d;
+            transition: all 0.2s;
+            pointer-events: none;
+        }
+        
+        @media (max-width: 768px) {
+            .card-body {
+                padding: 1.5rem;
+            }
+            
+            .card-header {
+                padding: 1.25rem 1.5rem;
+            }
+        }
+
+        .popup-alert {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.9);
+    z-index: 9999;
+    opacity: 0;
+    padding: 1.2rem 2rem;
+    border-radius: 12px;
+    font-weight: 600;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    transition: all 0.3s ease;
+}
+.popup-alert.show {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+}
+</style>
+<script>
+document.querySelector("form").addEventListener("submit", async function(e) {
+    e.preventDefault();
+    
+    const form = this;
+    const submitBtn = form.querySelector("button[type='submit']");
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = `<i class="fas fa-spinner fa-spin me-2"></i>Menyimpan...`;
+
+    const formData = {
+        idnumber: form.idnumber.value,
+        nama: form.nama.value,
+        address: form.address.value,
+        gender: form.gender.value,
+        birthdate: form.birthdate.value,
+        age: form.age.value,
+        education: form.education.value,
+        marital: form.marital.value,
+        occupation: form.occupation.value,
+        referredby: form.referredby.value,
+        role: form.role.value
+    };
+
+    try {
+        const response = await fetch(form.action, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(formData)
+        });
+
+        const result = await response.json();
+
+        showPopup(result.success ? "success" : "danger", result.message, async () => {
+    if (result.success) {
+        await new Promise(resolve => setTimeout(resolve, 500));
+        window.location.href = "{{ url_for('admin_list_peserta') }}";
+    }
+});
+
+    } catch (error) {
+        showAlert("danger", "Terjadi kesalahan jaringan!");
+    } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = `<i class="fas fa-save me-2"></i>Simpan Perubahan`;
+    }
+});
+
+        // Hitung usia otomatis berdasarkan tanggal lahir
+        document.getElementById('birthdate').addEventListener('change', function() {
+            const birthdate = new Date(this.value);
+            const today = new Date();
+            let age = today.getFullYear() - birthdate.getFullYear();
+            const m = today.getMonth() - birthdate.getMonth();
+            if (m < 0 || (m === 0 && today.getDate() < birthdate.getDate())) {
+                age--;
+            }
+            document.getElementById('age').value = age;
+        });
+        
+        // Add subtle animation to form elements on focus
+        document.querySelectorAll('.form-control, .form-select').forEach(element => {
+            element.addEventListener('focus', function() {
+                this.parentElement.classList.add('focus-shadow');
+            });
+            
+            element.addEventListener('blur', function() {
+                this.parentElement.classList.remove('focus-shadow');
+            });
+        });
+
+        function showPopup(type, message, callback) {
+    // Hapus popup lama jika ada
+    const oldPopup = document.querySelector(".popup-alert");
+    if (oldPopup) oldPopup.remove();
+
+    // Buat container popup
+    const popup = document.createElement("div");
+    popup.className = `popup-alert alert alert-${type} text-center`;
+    popup.innerHTML = `
+        <i class="fas fa-${type === "success" ? "check-circle" : "exclamation-triangle"} me-2"></i>
+        ${message}
+    `;
+    document.body.appendChild(popup);
+
+    // Animasi masuk
+    setTimeout(() => popup.classList.add("show"), 50);
+
+    // Hilangkan setelah 2 detik lalu panggil callback
+    setTimeout(() => {
+        popup.classList.remove("show");
+        setTimeout(() => {
+            popup.remove();
+            if (callback) callback();
+        }, 300);
+    }, 2000);
+}
+
+</script>
+{% endblock %}

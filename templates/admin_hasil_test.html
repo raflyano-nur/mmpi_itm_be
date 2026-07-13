@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-5">
+  <h2 class="mb-4">Hasil Test Peserta</h2>
+  <table class="table table-striped table-bordered table-hover">
+    <thead class="table-dark">
+      <tr>
+        <th>No</th>
+        <th>ID Number</th>
+        <th>Nama Lengkap</th>
+        <th>Tanggal Test</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for hasil in hasil_test %}
+      <tr>
+        <td>{{ loop.index }}</td>
+        <td>{{ hasil['IDNumber'] }}</td>
+        <td>{{ hasil['Name'] }}</td>
+        <td>{{ hasil['TestDate'] }}</td>
+        <td>
+          <a href="{{ url_for('admin_hasil_test', filename=hasil['File']) }}" class="btn btn-sm btn-success">Download</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,428 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container d-flex justify-content-center align-items-center py-4">
+  <div class="card shadow-lg p-4" style="max-width: 700px; width: 100%; border-radius: 15px;">
+    <div class="card-body">
+      <h3 class="text-center mb-4 text-primary fw-bold">Registrasi Akun Baru</h3>
+      <p class="text-center text-muted mb-4">Silakan lengkapi data diri Anda untuk membuat akun baru</p>
+
+      <!-- Alert container untuk pesan AJAX -->
+      <div id="ajaxAlertContainer"></div>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+              {{ message }}
+              <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      <form method="POST" id="registerForm" novalidate>
+        <!-- Data Pribadi -->
+        <div class="section mb-4">
+          <h5 class="mb-3 text-primary"><i class="fas fa-user me-2"></i>Data Pribadi</h5>
+          <div class="row">
+            <!-- <div class="col-md-6 mb-3">
+              <label for="idnumber" class="form-label fw-semibold">ID Number <span class="text-danger">*</span></label>
+              <input type="number" class="form-control" id="idnumber" name="idnumber" min="100000000" max="999999999" required>
+              <div class="form-text">9 digit angka tanpa spasi</div>
+              <div class="invalid-feedback" id="idnumber-feedback">ID Number harus terdiri dari 9 digit angka</div>
+            </div> -->
+            <div class="col-md-6 mb-3">
+              <label for="name" class="form-label fw-semibold">Nama Lengkap <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" id="name" name="nama" required>
+              <div class="invalid-feedback">Nama lengkap harus diisi</div>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label for="address" class="form-label fw-semibold">Alamat <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" id="address" name="address" required>
+              <div class="invalid-feedback">Alamat harus diisi</div>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label for="birthdate" class="form-label fw-semibold">Tanggal Lahir <span class="text-danger">*</span></label>
+              <input type="date" class="form-control" id="birthdate" name="birthdate" required>
+              <div class="invalid-feedback">Tanggal lahir harus diisi</div>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label for="gender" class="form-label fw-semibold">Jenis Kelamin</label>
+              <select class="form-select" id="gender" name="gender">
+                <option value="L">Laki-laki</option>
+                <option value="P">Perempuan</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label for="age" class="form-label fw-semibold">Usia</label>
+              <input type="number" class="form-control" id="age" name="age" readonly required>
+              <div class="form-text">Usia dihitung otomatis berdasarkan tanggal lahir</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Data Lainnya -->
+        <div class="section mb-4">
+          <h5 class="mb-3 text-primary"><i class="fas fa-info-circle me-2"></i>Data Lainnya</h5>
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label for="education" class="form-label fw-semibold">Pendidikan <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" id="education" name="education" required>
+              <div class="invalid-feedback">Pendidikan harus diisi</div>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label for="marital" class="form-label fw-semibold">Status Pernikahan</label>
+              <select class="form-select" id="marital" name="marital">
+                <option value="Belum Menikah">Belum Menikah</option>
+                <option value="Menikah">Menikah</option>
+                <option value="Cerai">Cerai</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label for="occupation" class="form-label fw-semibold">Pekerjaan <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" id="occupation" name="occupation" required>
+              <div class="invalid-feedback">Pekerjaan harus diisi</div>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label for="referredby" class="form-label fw-semibold">Dirujuk Oleh <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" id="referredby" name="referredby" required>
+              <div class="invalid-feedback">Kolom dirujuk oleh harus diisi</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Informasi Akun -->
+        <div class="section mb-4">
+          <h5 class="mb-3 text-primary"><i class="fas fa-key me-2"></i>Informasi Akun</h5>
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label for="username" class="form-label fw-semibold">Username <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" id="username" name="username" required>
+              <div class="invalid-feedback" id="username-feedback">Username harus diisi dan minimal 1 karakter</div>
+              <div class="valid-feedback" id="username-valid">Username tersedia</div>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label for="password" class="form-label fw-semibold">Password <span class="text-danger">*</span></label>
+              <div class="input-group">
+                <input type="password" class="form-control" id="password" name="password" required>
+                <button class="btn btn-outline-secondary" type="button" id="togglePassword">
+                  <i class="fas fa-eye"></i>
+                </button>
+              </div>
+              <div class="invalid-feedback" id="password-feedback">Password harus minimal 6 karakter</div>
+              <div class="form-text">Password minimal 1 karakter</div>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label for="repassword" class="form-label fw-semibold">Ulangi Password <span class="text-danger">*</span></label>
+              <input type="password" class="form-control" id="repassword" name="repassword" required>
+              <div class="invalid-feedback" id="repassword-feedback">Ulangi Password tidak cocok dengan Password</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <input type="text" class="form-control" id="role" name="role" value="user" hidden>
+          <input type="hidden" id="tgl_register" name="tgl_register" value="{{ current_date }}">
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold" id="submitBtn">
+          <i class="fas fa-user-plus me-2"></i>Daftar Sekarang
+        </button>
+      </form>
+
+      <div class="text-center mt-4">
+        <p class="mb-0">Sudah punya akun? <a href="{{ url_for('login') }}" class="fw-semibold">Login di sini</a></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    // Hitung usia otomatis
+    const birthdateInput = document.getElementById("birthdate");
+    const ageInput = document.getElementById("age");
+
+    birthdateInput.addEventListener("change", function() {
+      const today = new Date();
+      const birthDate = new Date(this.value);
+      let age = today.getFullYear() - birthDate.getFullYear();
+      const monthDiff = today.getMonth() - birthDate.getMonth();
+      if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+        age--;
+      }
+      ageInput.value = age;
+    });
+
+    // Toggle password visibility
+    const togglePassword = document.getElementById('togglePassword');
+    const password = document.getElementById('password');
+    
+    togglePassword.addEventListener('click', function() {
+      const type = password.getAttribute('type') === 'password' ? 'text' : 'password';
+      password.setAttribute('type', type);
+      this.querySelector('i').classList.toggle('fa-eye');
+      this.querySelector('i').classList.toggle('fa-eye-slash');
+    });
+
+    // Validasi real-time
+    const form = document.getElementById('registerForm');
+    //const idnumberInput = document.getElementById('idnumber');
+    const usernameInput = document.getElementById('username');
+    const passwordInput = document.getElementById('password');
+    const repasswordInput = document.getElementById('repassword');
+    const submitBtn = document.getElementById('submitBtn');
+
+    // Fungsi untuk validasi ID Number
+    // function validateIdNumber() {
+    //   const idValue = idnumberInput.value;
+    //   if (idValue.length !== 9) {
+    //     idnumberInput.classList.add('is-invalid');
+    //     idnumberInput.classList.remove('is-valid');
+    //     return false;
+    //   } else {
+    //     idnumberInput.classList.remove('is-invalid');
+    //     idnumberInput.classList.add('is-valid');
+    //     return true;
+    //   }
+    // }
+
+    // Fungsi untuk validasi Username
+    function validateUsername() {
+      const usernameValue = usernameInput.value;
+      if (usernameValue.length < 1) {
+        usernameInput.classList.add('is-invalid');
+        usernameInput.classList.remove('is-valid');
+        return false;
+      } else {
+        usernameInput.classList.remove('is-invalid');
+        usernameInput.classList.add('is-valid');
+        return true;
+      }
+    }
+
+    // Fungsi untuk validasi Password
+    function validatePassword() {
+      const passwordValue = passwordInput.value;
+      if (passwordValue.length < 1) {
+        passwordInput.classList.add('is-invalid');
+        passwordInput.classList.remove('is-valid');
+        return false;
+      } else {
+        passwordInput.classList.remove('is-invalid');
+        passwordInput.classList.add('is-valid');
+        return true;
+      }
+    }
+
+    // Fungsi untuk validasi Konfirmasi Password
+    function validateRepassword() {
+      const passwordValue = passwordInput.value;
+      const repasswordValue = repasswordInput.value;
+      
+      if (repasswordValue !== passwordValue) {
+        repasswordInput.classList.add('is-invalid');
+        repasswordInput.classList.remove('is-valid');
+        return false;
+      } else {
+        repasswordInput.classList.remove('is-invalid');
+        repasswordInput.classList.add('is-valid');
+        return true;
+      }
+    }
+
+    // Event listeners untuk validasi real-time
+    // idnumberInput.addEventListener('input', validateIdNumber);
+    usernameInput.addEventListener('input', validateUsername);
+    passwordInput.addEventListener('input', function() {
+      validatePassword();
+      // Jika repassword sudah diisi, validasi ulang
+      if (repasswordInput.value) {
+        validateRepassword();
+      }
+    });
+    repasswordInput.addEventListener('input', validateRepassword);
+
+    // Event listener untuk submit form dengan AJAX
+    form.addEventListener('submit', function(event) {
+      event.preventDefault(); // Mencegah submit biasa
+      
+      // Validasi semua field sebelum kirim
+      if (!validateUsername() || !validatePassword() || !validateRepassword()) {
+        // Tampilkan pesan error untuk semua field yang belum divalidasi
+        // validateIdNumber();
+        validateUsername();
+        validatePassword();
+        validateRepassword();
+        
+        // Scroll ke field pertama yang error
+        const firstInvalid = form.querySelector('.is-invalid');
+        if (firstInvalid) {
+          firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        return;
+      }
+
+      // Tampilkan loading state
+      const submitBtn = document.getElementById('submitBtn');
+      const originalText = submitBtn.innerHTML;
+      submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Mendaftarkan...';
+      submitBtn.disabled = true;
+
+      // Kumpulkan data form
+      const formData = new FormData(form);
+      
+      // Kirim data via AJAX
+      fetch('{{ url_for("register") }}', {
+        method: 'POST',
+        body: formData,
+        headers: {
+          'X-Requested-With': 'XMLHttpRequest' // Header untuk identifikasi AJAX
+        }
+      })
+      .then(response => {
+        if (!response.ok) {
+          throw new Error('Network response was not ok');
+        }
+        return response.json();
+      })
+      .then(data => {
+        // Reset loading state
+        submitBtn.innerHTML = originalText;
+        submitBtn.disabled = false;
+
+        // Tampilkan alert berdasarkan response
+        const alertContainer = document.getElementById('ajaxAlertContainer');
+        
+        if (data.success) {
+          // Success case
+          alertContainer.innerHTML = `
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+              <i class="fas fa-check-circle me-2"></i>${data.message}
+              <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+          `;
+          
+          // Reset form jika berhasil
+          form.reset();
+          // Reset validasi visual
+          form.querySelectorAll('.is-valid').forEach(el => {
+            el.classList.remove('is-valid');
+          });
+          
+          // Redirect setelah 2 detik
+          setTimeout(() => {
+            if (data.redirect) {
+              window.location.href = data.redirect;
+            } else {
+              // window.location.href = '{{ url_for("login") }}';
+            }
+          }, 2000);
+          
+        } else {
+          // Error case
+          alertContainer.innerHTML = `
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+              <i class="fas fa-exclamation-circle me-2"></i>${data.message}
+              <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+          `;
+          
+          // Scroll ke atas untuk melihat pesan error
+          alertContainer.scrollIntoView({ behavior: 'smooth' });
+        }
+      })
+      // Dalam event listener submit form, ganti bagian .catch():
+.catch(error => {
+  // Reset loading state
+  submitBtn.innerHTML = originalText;
+  submitBtn.disabled = false;
+  
+  console.error('Error:', error);
+  const alertContainer = document.getElementById('ajaxAlertContainer');
+  alertContainer.innerHTML = `
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+      <i class="fas fa-exclamation-triangle me-2"></i>Terjadi kesalahan: ${error.message}
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+  `;
+});
+    });
+
+    // Validasi semua field saat halaman dimuat
+    // validateIdNumber();
+    validateUsername();
+    validatePassword();
+    validateRepassword();
+  });
+</script>
+
+<style>
+  .section {
+    border-bottom: 1px solid #e9ecef;
+    padding-bottom: 1.5rem;
+  }
+  
+  .section:last-of-type {
+    border-bottom: none;
+  }
+  
+  .form-control:focus, .form-select:focus {
+    border-color: #0d6efd;
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+  }
+  
+  .is-valid {
+    border-color: #198754;
+  }
+  
+  .is-invalid {
+    border-color: #dc3545;
+  }
+  
+  .card {
+    border: none;
+  }
+  
+  .btn-primary {
+    background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%);
+    border: none;
+    transition: all 0.3s ease;
+  }
+  
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(13, 110, 253, 0.3);
+  }
+  
+  .form-label {
+    margin-bottom: 0.5rem;
+  }
+  
+  .form-text {
+    font-size: 0.8rem;
+    margin-top: 0.25rem;
+  }
+  
+  .fa-spinner {
+    animation: spin 1s linear infinite;
+  }
+  
+  @keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+</style>
+{% endblock %}

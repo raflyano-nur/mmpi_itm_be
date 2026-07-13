@@ -1,0 +1,225 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container py-5 d-flex justify-content-center align-items-center">
+  <div class="card shadow-lg border-0 p-4 animate__animated animate__fadeInUp" 
+       style="max-width: 700px; width: 100%; border-radius: 1rem; background: linear-gradient(145deg, #fdfdfd, #f3f6fb);">
+    
+    <!-- Header -->
+    <div class="text-center mb-4">
+      <div class="rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center mb-3" 
+           style="width: 70px; height: 70px; font-size: 30px; box-shadow: 0 4px 10px rgba(0,0,0,0.15);">
+        <i class="fas fa-user-edit"></i>
+      </div>
+      <h3 class="fw-bold text-dark">Lengkapi Profil Anda</h3>
+      <p class="text-muted mb-0">Pastikan data pribadi Anda sudah benar dan terbaru.</p>
+    </div>
+
+    <!-- Alert Container -->
+    <div id="alertContainer"></div>
+
+    <!-- <form id="editProfileForm" method="POST" action="{{ url_for('edit_profile', idnumber=member['IDNumber']) }}"> -->
+    <form id="editProfileForm" method="POST" action="{{ url_for('edit_profile') }}">
+      <!-- Informasi Dasar -->
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <label for="idnumber" class="form-label fw-semibold">
+            <i class="fa-solid fa-id-card me-1 text-primary"></i> ID Number
+          </label>
+          <input type="text" class="form-control" id="idnumber" name="idnumber" 
+                 value="{{ member['IDNumber'] }}" readonly>
+        </div>
+        <div class="col-md-6 mb-3">
+          <label for="nama" class="form-label fw-semibold">
+            <i class="fa-solid fa-user me-1 text-primary"></i> Nama Lengkap
+          </label>
+          <input type="text" class="form-control" id="nama" name="nama" 
+                 value="{{ member['Name'] }}" required>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label for="address" class="form-label fw-semibold">
+          <i class="fa-solid fa-map-marker-alt me-1 text-primary"></i> Alamat
+        </label>
+        <input type="text" class="form-control" id="address" name="address" 
+               placeholder="Contoh: Jl. Mawar No. 10, Boyolali" value="{{ member['Address'] }}">
+      </div>
+
+      <!-- Data Pribadi -->
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <label for="gender" class="form-label fw-semibold">
+            <i class="fa-solid fa-venus-mars me-1 text-primary"></i> Jenis Kelamin
+          </label>
+          <select class="form-select" id="gender" name="gender">
+            <option value="">-- Pilih --</option>
+            <option value="L" {% if member['Gender'] == 'Laki-laki' or member['Gender'] == 'L' %}selected{% endif %}>Laki-laki</option>
+            <option value="P" {% if member['Gender'] == 'Perempuan' or member['Gender'] == 'P' %}selected{% endif %}>Perempuan</option>
+          </select>
+        </div>
+        <div class="col-md-6 mb-3">
+          <label for="birthdate" class="form-label fw-semibold">
+            <i class="fa-solid fa-calendar-days me-1 text-primary"></i> Tanggal Lahir
+          </label>
+          <input type="date" class="form-control" id="birthdate" name="birthdate" value="{{ birthdate }}">
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <label for="age" class="form-label fw-semibold">
+            <i class="fa-solid fa-hourglass-half me-1 text-primary"></i> Usia
+          </label>
+          <input type="number" class="form-control" id="age" name="age" 
+                 value="{{ member['Age'] }}" readonly>
+        </div>
+        <div class="col-md-6 mb-3">
+          <label for="education" class="form-label fw-semibold">
+            <i class="fa-solid fa-graduation-cap me-1 text-primary"></i> Pendidikan
+          </label>
+          <input type="text" class="form-control" id="education" name="education" 
+                 placeholder="Contoh: S1 Psikologi" value="{{ member['Education'] }}">
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <label for="marital" class="form-label fw-semibold">
+            <i class="fa-solid fa-ring me-1 text-primary"></i> Status Pernikahan
+          </label>
+          <select class="form-select" id="marital" name="marital">
+            <option value="">-- Pilih --</option>
+            <option value="Belum Menikah" {% if member['MaritalStatus']=='Belum Menikah' %}selected{% endif %}>Belum Menikah</option>
+            <option value="Menikah" {% if member['MaritalStatus']=='Menikah' %}selected{% endif %}>Menikah</option>
+            <option value="Cerai" {% if member['MaritalStatus']=='Cerai' %}selected{% endif %}>Cerai</option>
+          </select>
+        </div>
+        <div class="col-md-6 mb-3">
+          <label for="occupation" class="form-label fw-semibold">
+            <i class="fa-solid fa-briefcase me-1 text-primary"></i> Pekerjaan
+          </label>
+          <input type="text" class="form-control" id="occupation" name="occupation" 
+                 placeholder="Contoh: Guru, Mahasiswa, Pegawai Swasta" value="{{ member['Occupation'] }}">
+        </div>
+      </div>
+
+      <div class="mb-4">
+        <label for="referredby" class="form-label fw-semibold">
+          <i class="fa-solid fa-user-friends me-1 text-primary"></i> Dirujuk Oleh
+        </label>
+        <input type="text" class="form-control" id="referredby" name="referredby" 
+               placeholder="Contoh: Psikolog, Dokter Umum" value="{{ member['ReferredBy'] }}">
+      </div>
+
+      <!-- Tombol Submit -->
+      <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold" id="submitBtn"
+              style="border-radius: 0.5rem; font-size: 1rem; letter-spacing: 0.5px;">
+        <span class="spinner-border spinner-border-sm d-none" id="loadingSpinner" role="status" aria-hidden="true"></span>
+        <span id="btnText"><i class="fa-solid fa-save me-2"></i> Simpan Perubahan</span>
+      </button>
+    </form>
+  </div>
+</div>
+
+<style>
+/* Form & Input Styling */
+.form-control, .form-select {
+  border-radius: 0.5rem;
+  border: 1px solid #d0d7de;
+  transition: all 0.2s ease-in-out;
+}
+
+.form-control:focus, .form-select:focus {
+  border-color: #4a90e2;
+  box-shadow: 0 0 0 0.15rem rgba(74,144,226,0.25);
+}
+
+/* Alerts animation */
+.alert {
+  animation: slideDown 0.4s ease;
+}
+
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-15px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Responsive Text */
+@media (max-width: 576px) {
+  h3 { font-size: 1.5rem; }
+  .btn { font-size: 0.9rem; }
+}
+</style>
+
+<script>
+// Hitung usia otomatis
+document.getElementById('birthdate').addEventListener('change', function() {
+  const birthdate = new Date(this.value);
+  const today = new Date();
+  let age = today.getFullYear() - birthdate.getFullYear();
+  const m = today.getMonth() - birthdate.getMonth();
+  if (m < 0 || (m === 0 && today.getDate() < birthdate.getDate())) {
+      age--;
+  }
+  document.getElementById('age').value = age;
+});
+
+// AJAX Submit
+document.getElementById('editProfileForm').addEventListener('submit', function(e) {
+  e.preventDefault();
+  const form = e.target;
+  const submitBtn = document.getElementById('submitBtn');
+  const btnText = document.getElementById('btnText');
+  const spinner = document.getElementById('loadingSpinner');
+  const alertContainer = document.getElementById('alertContainer');
+
+  submitBtn.disabled = true;
+  spinner.classList.remove('d-none');
+  btnText.textContent = 'Menyimpan...';
+  alertContainer.innerHTML = '';
+
+  const formData = new FormData(form);
+  fetch(form.action, {
+      method: 'POST',
+      body: formData,
+      headers: { 'X-Requested-With': 'XMLHttpRequest' }
+  })
+  .then(res => res.json())
+  .then(data => {
+      submitBtn.disabled = false;
+      spinner.classList.add('d-none');
+      btnText.innerHTML = '<i class="fa-solid fa-save me-2"></i> Simpan Perubahan';
+
+      if (data.success) {
+          showAlert('success', data.message || 'Data berhasil disimpan!');
+          setTimeout(() => { window.location.href = data.redirect || "{{ url_for('dashboard') }}"; }, 1800);
+      } else {
+          showAlert('danger', data.message || 'Terjadi kesalahan saat menyimpan data.');
+      }
+  })
+  .catch(err => {
+      console.error(err);
+      submitBtn.disabled = false;
+      spinner.classList.add('d-none');
+      btnText.innerHTML = '<i class="fa-solid fa-save me-2"></i> Simpan Perubahan';
+      showAlert('danger', 'Terjadi kesalahan jaringan. Silakan coba lagi.');
+  });
+});
+
+function showAlert(type, message) {
+  const container = document.getElementById('alertContainer');
+  const alert = document.createElement('div');
+  alert.className = `alert alert-${type} alert-dismissible fade show`;
+  alert.innerHTML = `
+    <i class="fa-solid ${type === 'success' ? 'fa-circle-check' : 'fa-triangle-exclamation'} me-2"></i>
+    ${message}
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  `;
+  container.appendChild(alert);
+  setTimeout(() => {
+    alert.classList.remove('show');
+    setTimeout(() => alert.remove(), 200);
+  }, 4000);
+}
+</script>
+{% endblock %}

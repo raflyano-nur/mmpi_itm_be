@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="container d-flex justify-content-center align-items-center" style="min-height: 80vh;">
+  <div class="card shadow-lg p-4 border-0 rounded-4 animate__animated animate__fadeInUp" style="max-width: 420px; width: 100%;">
+    <h3 class="text-center mb-4 fw-bold text-primary">Login</h3>
+
+    <!-- Alert Container -->
+    <div id="alertContainer"></div>
+
+    <form id="loginForm" autocomplete="off">
+      <div class="mb-3">
+        <label for="username" class="form-label fw-semibold">Username</label>
+        <input type="text" class="form-control" id="username" name="username" required autofocus>
+      </div>
+
+      <div class="mb-3">
+        <label for="password" class="form-label fw-semibold">Password</label>
+        <input type="password" class="form-control" id="password" name="password" required>
+      </div>
+      
+      <button type="submit" class="btn btn-primary w-100 d-flex justify-content-center align-items-center" id="loginBtn">
+        <span id="loginText">Login</span>
+        <span id="loginSpinner" class="spinner-border spinner-border-sm ms-2 d-none" role="status" aria-hidden="true"></span>
+        <span id="loadingText" class="ms-2 d-none">Loading...</span>
+      </button>
+      
+      <a href="{{ url_for('index') }}" class="btn btn-outline-success w-100 mt-3">
+        <i class="fas fa-home me-2"></i> Dashboard
+      </a>
+    </form>
+  </div>
+</div>
+
+<!-- Footer -->
+<footer class="text-center mt-auto py-4 bg-white border-top">
+  <p class="mb-0 small text-muted">
+    &copy; 2025 <strong>Rumah Sakit Nasional Diponegoro</strong>.<br>
+    All rights reserved. Developed by <strong>Indotelemed</strong>.
+  </p>
+</footer>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const form = document.getElementById('loginForm');
+  const loginBtn = document.getElementById('loginBtn');
+  const loginText = document.getElementById('loginText');
+  const loginSpinner = document.getElementById('loginSpinner');
+  const loadingText = document.getElementById('loadingText');
+  const alertContainer = document.getElementById('alertContainer');
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    // Ubah tampilan tombol ke mode loading
+    loginBtn.disabled = true;
+    loginText.classList.add('d-none');
+    loginSpinner.classList.remove('d-none');
+    loadingText.classList.remove('d-none');
+    alertContainer.innerHTML = '';
+
+    const formData = new FormData(form);
+
+    try {
+      const response = await fetch('{{ url_for("login") }}', {
+        method: 'POST',
+        body: formData,
+        headers: {
+          'X-Requested-With': 'XMLHttpRequest'
+        }
+      });
+
+      const data = await response.json();
+
+      if (data.success) {
+        showAlert('success', data.message);
+        setTimeout(() => window.location.href = data.redirect, 1000);
+      } else {
+        showAlert('danger', data.message);
+        resetButton();
+      }
+    } catch (error) {
+      console.error('Error:', error);
+      showAlert('danger', 'Terjadi kesalahan sistem. Silakan coba lagi.');
+      resetButton();
+    }
+  });
+
+  function resetButton() {
+    loginBtn.disabled = false;
+    loginText.classList.remove('d-none');
+    loginSpinner.classList.add('d-none');
+    loadingText.classList.add('d-none');
+  }
+
+  function showAlert(type, message) {
+    alertContainer.innerHTML = `
+      <div class="alert alert-${type} alert-dismissible fade show mt-2" role="alert">
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+    `;
+  }
+});
+</script>
+
+{% endblock %}

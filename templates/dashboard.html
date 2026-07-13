@@ -1,0 +1,249 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+    :root {
+        --primary: #3b82f6;
+        --secondary: #10b981;
+        --dark: #1e293b;
+        --light: #f8fafc;
+    }
+
+    body {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+    }
+
+    main {
+        flex-grow: 1;
+    }
+
+    .text-primary-custom {
+        color: var(--primary) !important;
+    }
+
+    .text-secondary-custom {
+        color: var(--secondary) !important;
+    }
+
+    .bg-primary-custom {
+        background-color: var(--primary) !important;
+    }
+
+    .bg-secondary-custom {
+        background-color: var(--secondary) !important;
+    }
+
+    .border-primary-custom {
+        border-color: var(--primary) !important;
+    }
+
+    .border-secondary-custom {
+        border-color: var(--secondary) !important;
+    }
+
+    .welcome-card {
+        background: white;
+        border-radius: 0.75rem;
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+        transition: all 0.3s;
+    }
+
+    .welcome-card:hover {
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+    }
+
+    .btn-outline-primary-custom {
+        color: var(--primary);
+        border: 2px solid var(--primary);
+        background: white;
+        border-radius: 50px;
+        padding: 0.75rem 1.5rem;
+        font-weight: 500;
+        transition: all 0.2s;
+        display: inline-flex;
+        align-items: center;
+    }
+
+    .btn-outline-primary-custom:hover {
+        background-color: var(--primary);
+        color: white;
+    }
+
+    .btn-outline-secondary-custom {
+        color: var(--secondary);
+        border: 2px solid var(--secondary);
+        background: white;
+        border-radius: 50px;
+        padding: 0.75rem 1.5rem;
+        font-weight: 500;
+        transition: all 0.2s;
+        display: inline-flex;
+        align-items: center;
+    }
+
+    .btn-outline-secondary-custom:hover {
+        background-color: var(--secondary);
+        color: white;
+    }
+
+    .btn-gradient {
+        background: linear-gradient(to right, var(--primary), var(--secondary));
+        color: white;
+        font-weight: bold;
+        border-radius: 50px;
+        padding: 0.75rem 2rem;
+        border: none;
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        transition: all 0.3s;
+        display: inline-flex;
+        align-items: center;
+    }
+
+    .btn-gradient:hover:not(:disabled) {
+        transform: scale(1.05);
+        color: white;
+    }
+
+    .btn-gradient:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    .info-box {
+        background-color: #eff6ff;
+        border-left: 4px solid var(--primary);
+        padding: 1rem;
+        border-radius: 0 0.25rem 0.25rem 0;
+    }
+
+    .form-control:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 0.25rem rgba(59, 130, 246, 0.25);
+    }
+
+    .form-check-input:checked {
+        background-color: var(--primary);
+        border-color: var(--primary);
+    }
+
+    .form-check-input:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 0.25rem rgba(59, 130, 246, 0.25);
+    }
+
+    .icon-spacing {
+        margin-right: 0.5rem;
+        width: 1.25rem;
+        height: 1.25rem;
+    }
+</style>
+
+<custom-navbar></custom-navbar>
+
+<main class="container py-4 py-md-5">
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-10 col-xl-8">
+            <!-- Kartu Sambutan -->
+            <div class="welcome-card">
+                <div class="p-4 p-md-5">
+                    <div class="text-center mb-4">
+                        <h1 class="fs-2 fw-bold text-primary-custom mb-2">Selamat Datang di Tes MMPI-2 Anda</h1>
+                        <div class="d-flex align-items-center justify-content-center">
+                            <span class="text-secondary-custom fw-medium">{{ user_name }}</span>
+                            <span class="text-muted mx-2">|</span>
+                            <span class="text-muted">ID: {{ user_id }}</span>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <p class="text-secondary mb-3">
+                            Anda akan memulai <span class="fw-semibold text-primary-custom">Tes MMPI-2</span> untuk 
+                            <span class="fw-semibold">Rumah Sakit Nasional Diponegoro</span>. 
+                            Tes psikologi ini bertujuan untuk membantu kami memahami Anda dengan lebih baik.
+                        </p>
+                        <div class="info-box mb-3">
+                            <p class="text-secondary mb-0">
+                                <span class="fw-semibold">Catatan penting:</span> 
+                                Tes ini berisi pertanyaan pribadi. Semua jawaban Anda akan dijaga kerahasiaannya.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Tombol Aksi -->
+                    <div class="d-flex flex-column justify-content-center align-items-center py-2">
+                        <div class="d-flex flex-wrap justify-content-center gap-3 mb-4">
+                            <a href="{{ url_for('edit_profile') }}" class="btn btn-outline-primary-custom d-inline-flex align-items-center justify-content-center">
+                                <i class="fas fa-user me-2"></i>
+                                Profil Saya
+                            </a>
+                            <a href="{{ url_for('info_mmpi', user_id=session['user_id']) }}" class="btn btn-outline-secondary-custom d-inline-flex align-items-center justify-content-center">
+                                <i class="fas fa-info-circle me-2"></i>
+                                Informasi Tes
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Formulir Pengaturan Tes -->
+                    <form id="testForm" method="post" action="{{ url_for('take_testsetting') }}">
+                        <input type="hidden" name="TestDate" value="{{date}}">
+                        <input type="hidden" name="TimeStart" value="{{time_start}}">
+                        <input type="hidden" name="ScoreInitial" value="">
+
+                        <div class="mb-4">
+                            <label for="TestSetting" class="form-label fw-medium">
+                                Tujuan mengikuti tes ini <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" name="TestSetting" id="TestSetting" 
+                                   class="form-control form-control-lg border-primary-custom border-2"
+                                   placeholder="Jelaskan alasan Anda mengikuti tes ini" required>
+                        </div>
+
+                        <div class="form-check mb-4">
+                            <input class="form-check-input border-2 border-primary-custom" type="checkbox" id="agreementCheckbox" style="width: 1.25rem; height: 1.25rem;">
+                            <label class="form-check-label ms-2" for="agreementCheckbox">
+                                Saya menyatakan bahwa seluruh informasi yang saya berikan dalam formulir ini adalah benar dan akurat. 
+                                Saya memahami bahwa segala ketidaksesuaian di kemudian hari menjadi tanggung jawab saya sepenuhnya.
+                            </label>
+                        </div>
+
+                        <div class="text-center pt-3">
+                            <button type="submit" id="startTestBtn" class="btn btn-gradient d-inline-flex align-items-center justify-content-center" disabled>
+                                <i class="fas fa-play me-2"></i> Mulai Tes
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- Footer Lebar Penuh -->
+<footer class="w-100 text-center mt-auto py-4 bg-white border-top">
+  <p class="mb-0 small text-muted">
+    &copy; 2025 <strong>Rumah Sakit Nasional Diponegoro</strong>.<br>
+    Hak cipta dilindungi undang-undang. Dikembangkan oleh <strong>Indotelemed</strong>.
+  </p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const form = document.getElementById('testForm');
+        const checkbox = document.getElementById('agreementCheckbox');
+        const testInput = document.getElementById('TestSetting');
+        const submitBtn = document.getElementById('startTestBtn');
+
+        function validateForm() {
+            const isChecked = checkbox.checked;
+            const isInputFilled = testInput.value.trim() !== '';
+            submitBtn.disabled = !(isChecked && isInputFilled);
+        }
+
+        checkbox.addEventListener('change', validateForm);
+        testInput.addEventListener('input', validateForm);
+    });
+</script>
+{% endblock %}
