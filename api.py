@@ -168,8 +168,8 @@ def register_routes(app: Flask) -> None:
         ]
 
         user_menu = [
-            {"icon": "clipboard-list", "label": "Tes MMPI", "route": "/test"},
-            {"icon": "document-chart-bar", "label": "Hasil Tes", "route": "/hasil"},
+            # {"icon": "clipboard-list", "label": "Tes MMPI", "route": "/test"},
+            # {"icon": "document-chart-bar", "label": "Hasil Tes", "route": "/hasil"},
         ]
 
         admin_menu = [
@@ -388,6 +388,39 @@ def register_routes(app: Flask) -> None:
                 "recent_members": recent_members,
             },
         )
+
+    @app.route("/api/test/questions/<int:page>", methods=["GET", "OPTIONS"])
+    @login_required
+    def get_test_questions(page: int) -> tuple[Response, int]:
+        if request.method == "OPTIONS":
+            return api_response(True)
+
+        page = min(max(page, 1), 3)
+        db = get_db()
+        valid_range = page_range(page)
+        start, end = min(valid_range), max(valid_range)
+
+        questions = []
+        try:
+            rows = db.execute(
+                "SELECT id, text FROM QUESTIONS WHERE id BETWEEN ? AND ? ORDER BY id",
+                (start, end),
+            ).fetchall()
+            if rows:
+                questions = [{"id": row["id"], "text": row["text"]} for row in rows]
+        except sqlite3.OperationalError:
+            questions = []
+
+        if not questions:
+            # Fallback dummy, sama seperti take_test() di 1app.py
+            questions = [{"id": i, "text": f"Contoh item soal nomor {i}"} for i in valid_range]
+
+        return api_response(
+            True,
+            "Soal berhasil diambil.",
+            data={"page": page, "questions": questions},
+            meta={"total_pages": 3, "count": len(questions)},
+        )
     @app.route("/api/test/settings", methods=["POST", "OPTIONS"])
     @login_required
     def save_test_settings() -> tuple[Response, int]:
@@ -398,7 +431,38 @@ def register_routes(app: Flask) -> None:
         session["ScoreInitial"] = payload.get("ScoreInitial") or payload.get("score_initial")
         session["TimeStart"] = datetime.now().strftime("%H.%M")
         return api_response(True, "Setting test berhasil disimpan.", data={"next": f"/test/{session['user_id']}/1"})
+    
+    @app.route("/api/test/progress", methods=["GET", "POST", "OPTIONS"])
+    @login_required
+    def test_progress() -> tuple[Response, int]:
+        if request.method == "OPTIONS":
+            return api_response(True)
 
+        user_id = session.get("user_id")
+        sess_key = f"mmpi_answers_{user_id}"
+
+        if request.method == "GET":
+            cached = session.get(sess_key, {})
+            filled = {int(k): v for k, v in cached.items()}
+            return api_response(True, "Progress jawaban berhasil diambil.", data={"answers": filled})
+
+        # POST: merge jawaban baru ke cache (dipanggil tiap pindah halaman)
+        payload = get_payload()
+        new_answers = payload.get("answers", {})
+        if not isinstance(new_answers, dict):
+            return api_response(False, "Payload answers wajib berupa object.", status_code=400)
+
+        cached = session.get(sess_key, {})
+        for qno, value in new_answers.items():
+            try:
+                a = int(value)
+            except (TypeError, ValueError):
+                a = 1 if str(value).lower() in ("true", "1", "yes", "on") else 0
+            cached[str(qno)] = a
+        session[sess_key] = cached
+
+        return api_response(True, "Progress jawaban berhasil disimpan.", data={"saved_count": len(new_answers)})
+    
     @app.route("/api/answers", methods=["POST", "OPTIONS"])
     @login_required
     def submit_answers() -> tuple[Response, int]:
@@ -413,8 +477,29 @@ def register_routes(app: Flask) -> None:
         meta["user_id"] = payload.get("user_id") or session.get("user_id")
         store_answers(answers, meta)
         result = calculate_result_data(meta["user_id"], save_to_db=True)
-        return api_response(True, "Jawaban berhasil disimpan.", data={"report_id": meta["user_id"], "result": result})
 
+        # --- Insert ke tabel reports, sama seperti action='finish' di take_test() ---
+        report_id = None
+        db = get_db()
+        db.execute(
+            "CREATE TABLE IF NOT EXISTS reports (id INTEGER PRIMARY KEY AUTOINCREMENT, date TEXT, meta TEXT)"
+        )
+        cur = db.execute(
+            "INSERT INTO reports (date, meta) VALUES (?, ?)",
+            (datetime.now().strftime(DATE_FORMAT_DB), json.dumps({"note": "test submit", "user_id": meta["user_id"]})),
+        )
+        db.commit()
+        report_id = cur.lastrowid
+
+        # Bersihkan cache progress halaman kalau ada
+        session.pop(f"mmpi_answers_{meta['user_id']}", None)
+
+        return api_response(
+            True,
+            "Jawaban berhasil disimpan.",
+            data={"report_id": meta["user_id"], "report_row_id": report_id, "result": result},
+        )
+        
     @app.route("/api/results/<report_id>", methods=["GET", "OPTIONS"])
     @login_required
     def result_detail(report_id: str) -> tuple[Response, int]:
@@ -1104,6 +1189,15 @@ def positive_int(value: Any, default: int) -> int:
     except (TypeError, ValueError):
         return default
 
+def page_range(page: int) -> range:
+    """Rentang nomor soal per halaman tes (1: 1-200, 2: 201-400, 3: 401-567)."""
+    if page == 1:
+        return range(1, 201)
+    if page == 2:
+        return range(201, 401)
+    if page == 3:
+        return range(401, 568)
+    return range(1, 201)
 
 def allowed_file(filename: str) -> bool:
     return "." in filename and filename.rsplit(".", 1)[1].lower() in ALLOWED_UPLOAD_EXTENSIONS
